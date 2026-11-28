@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Admin · Beimaral Cup 2026</title>
+  <link rel="stylesheet" href="/beimaral26/assets/style.css">
+  <style>
+    .admin-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .admin-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .admin-bar input { max-width: 300px; }
+    .admin-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .admin-table td { white-space: nowrap; }
+    .admin-table td.members-cell, .admin-table td.wrap-cell { white-space: normal; }
+    .tg a { font-family: "JetBrains Mono", monospace; font-size: 13px; }
+    .tg small { display: block; color: var(--text-3); font-family: "JetBrains Mono", monospace; font-size: 12px; }
+    .when { color: var(--text-3); font-size: 13px; }
+    @media (max-width: 640px) { .admin-table td { white-space: normal; } .admin-table td:nth-child(5) { color: var(--text-2); font-size: 14px; } }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="/beimaral26/"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 6h2a2 2 0 0 1 0 4h-2.3"/><path d="M7 6H5a2 2 0 0 0 0 4h2.3"/></svg></span>Beimaral Cup</a>
+      <nav class="nav" aria-label="Main">
+        <a href="/beimaral26/teams/">Public list</a>
+        <button class="btn btn-ghost" type="button" id="signout" hidden>Sign out</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="page-head">
+      <h1>Organizer panel</h1>
+      <p>Every registered team with the captain's Telegram contact. Only people with the admin key can see this.</p>
+    </div>
+
+    <form class="panel" id="login" novalidate>
+      <div class="field">
+        <label for="key">Admin key</label>
+        <input type="text" id="key" autocomplete="off" spellcheck="false" placeholder="The ADMIN_TOKEN value from Netlify">
+      </div>
+      <button class="btn btn-primary" type="submit">Open panel</button>
+    </form>
+
+    <div id="panel" hidden>
+      <div class="admin-stats">
+        <div class="fact"><p class="fact-label">Teams</p><p class="fact-value" id="s-total">0</p></div>
+        <div class="fact"><p class="fact-label">Onsite</p><p class="fact-value" id="s-onsite">0</p></div>
+        <div class="fact"><p class="fact-label">Online</p><p class="fact-value" id="s-online">0</p></div>
+        <div class="fact"><p class="fact-label">Women teams</p><p class="fact-value" id="s-women">0</p></div>
+        <div class="fact"><p class="fact-label">Participants</p><p class="fact-value" id="s-people">0</p></div>
+      </div>
+
+      <div class="admin-bar">
+        <input type="text" id="search" placeholder="Search teams, members, @usernames" aria-label="Search teams">
+        <div class="admin-actions">
+          <button class="btn" type="button" id="refresh">Refresh</button>
+          <button class="btn btn-primary" type="button" id="download">Download CSV</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="admin-table">
+          <thead><tr><th>#</th><th>Team</th><th>Members</th><th>Organization</th><th>Captain on Telegram</th><th>Format</th><th>Registered</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <p class="muted" style="margin:-40px 0 56px">The CSV has empty <code>login</code> and <code>password</code> columns. Fill them in and send with <code>scripts/beimaral26-credentials.mjs send</code>.</p>
+    </div>
+  </main>
+
+  <script>
+    const KEY = "b26_admin_key";
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+    const store = {
+      get() { try { return sessionStorage.getItem(KEY); } catch { return null; } },
+      set(v) { try { sessionStorage.setItem(KEY, v); } catch {} },
+      clear() { try { sessionStorage.removeItem(KEY); } catch {} },
+    };
+    const $ = (id) => document.getElementById(id);
+    let teams = [];
+
+    function showError(msg) {
+      $("login").querySelector(".field-error")?.remove();
+      $("key").setAttribute("aria-invalid", "true");
+      const p = document.createElement("p");
+      p.className = "field-error";
+      p.textContent = msg;
+      $("key").after(p);
+    }
+    $("key").addEventListener("input", () => {
+      $("key").removeAttribute("aria-invalid");
+      $("login").querySelector(".field-error")?.remove();
+    });
+
+    async function load(key) {
+      const res = await fetch("/api/beimaral26/admin/teams", { headers: { authorization: "Bearer " + key }, cache: "no-store" }).catch(() => null);
+      if (!res) return { error: "Couldn't reach the server. Check your connection." };
+      if (res.status === 401) return { error: "That key is wrong. Use the ADMIN_TOKEN value from Netlify." };
+      if (!res.ok) return { error: "Something went wrong. Try again." };
+      return { teams: (await res.json()).teams || [] };
+    }
+
+    async function open(key) {
+      const r = await load(key);
+      if (r.error) {
+        store.clear();
+        $("panel").hidden = true;
+        $("login").hidden = false;
+        $("signout").hidden = true;
+        showError(r.error);
+        return;
+      }
+      store.set(key);
+      teams = r.teams;
+      $("login").hidden = true;
+      $("panel").hidden = false;
+      $("signout").hidden = false;
+      draw();
+    }
+
+    const captain = (t) => t.owner?.username ? "@" + t.owner.username : "";
+    const fmtDate = (iso) => new Date(iso).toLocaleString("en-GB", { timeZone: "Asia/Almaty", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+
+    function draw() {
+      $("s-total").textContent = teams.length;
+      $("s-onsite").textContent = teams.filter((t) => t.onsite).length;
+      $("s-online").textContent = teams.filter((t) => !t.onsite).length;
+      $("s-women").textContent = teams.filter((t) => t.women).length;
+      $("s-people").textContent = teams.reduce((n, t) => n + t.members.length, 0);
+
+      const q = $("search").value.trim().toLowerCase();
+      const list = teams.map((t, i) => ({ ...t, n: i + 1 })).filter((t) =>
+        !q || [t.name, t.organization, captain(t), t.owner?.firstName, t.owner?.lastName, ...t.members.map((m) => m.fullName)].join(" ").toLowerCase().includes(q));
+
+      if (!teams.length) { $("rows").innerHTML = `<tr><td colspan="7" class="empty">No teams yet.</td></tr>`; return; }
+      if (!list.length) { $("rows").innerHTML = `<tr><td colspan="7" class="empty">No teams match your search.</td></tr>`; return; }
+
+      $("rows").innerHTML = list.map((t) => {
+        const u = captain(t);
+        const name = [t.owner?.firstName, t.owner?.lastName].filter(Boolean).join(" ");
+        const tg = u
+          ? `<a href="https://t.me/${esc(t.owner.username)}" target="_blank" rel="noopener">${esc(u)}</a><small>${esc(name)} · id ${esc(t.ownerId)}</small>`
+          : `<span>${esc(name) || "No username"}</span><small>id ${esc(t.ownerId)} · no @username</small>`;
+        return `<tr>
+          <td class="num">${t.n}</td>
+          <td class="team wrap-cell">${esc(t.name)}</td>
+          <td class="members-cell">${t.members.map((m) => esc(m.fullName)).join(", ")}</td>
+          <td class="wrap-cell">${esc(t.organization)}</td>
+          <td class="tg">${tg}</td>
+          <td><span class="tag">${t.onsite ? "Onsite" : "Online"}</span>${t.women ? `<span class="tag tag-accent">Women</span>` : ""}</td>
+          <td class="when">${esc(fmtDate(t.createdAt))}</td>
+        </tr>`;
+      }).join("");
+    }
+
+    function csvCell(v) {
+      const s = String(v ?? "");
+      return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    }
+    function downloadCsv() {
+      const cols = ["team_id", "team", "organization", "onsite", "women", "members", "captain_telegram", "captain_chat_id", "login", "password"];
+      const lines = [cols.join(",")].concat(teams.map((t) => [
+        t.id, t.name, t.organization, t.onsite ? "onsite" : "online", t.women ? "yes" : "",
+        t.members.map((m) => m.fullName).join("; "), captain(t), t.ownerId, "", "",
+      ].map(csvCell).join(",")));
+      const blob = new Blob(["﻿" + lines.join("\n") + "\n"], { type: "text/csv;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "beimaral26-teams.csv";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }
+
+    $("login").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const key = $("key").value.trim();
+      if (!key) return showError("Enter the admin key.");
+      open(key);
+    });
+    $("search").addEventListener("input", draw);
+    $("download").addEventListener("click", downloadCsv);
+    $("refresh").addEventListener("click", () => { const k = store.get(); if (k) open(k); });
+    $("signout").addEventListener("click", () => {
+      store.clear();
+      teams = [];
+      $("key").value = "";
+      $("panel").hidden = true;
+      $("login").hidden = false;
+      $("signout").hidden = true;
+    });
+
+    const saved = store.get();
+    if (saved) open(saved);
+  </script>
+</body>
+</html>
