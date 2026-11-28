@@ -1,0 +1,5 @@
+node_modules/
+.b26-data/
+.netlify/
+# Contest credential sheets must never be committed
+*.csv

@@ -1,0 +1,44 @@
+# Pages that are hidden from the public site for now.
+# Remove a block to bring that page back.
+[[redirects]]
+  from = "/ayaulym"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/ayaulym/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/shezire/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/make/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
+# Server code and helper scripts are not pages.
+[[redirects]]
+  from = "/netlify/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/scripts/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/package.json"
+  to = "/404.html"
+  status = 404
+  force = true

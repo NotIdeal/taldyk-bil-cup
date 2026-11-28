@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Register · Beimaral Cup 2026</title>
+  <link rel="stylesheet" href="/beimaral26/assets/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="/beimaral26/"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 6h2a2 2 0 0 1 0 4h-2.3"/><path d="M7 6H5a2 2 0 0 0 0 4h2.3"/></svg></span>Beimaral Cup</a>
+      <nav class="nav" aria-label="Main">
+        <a class="nav-hide-sm" href="/beimaral26/#schedule">Schedule</a>
+        <a class="nav-hide-sm" href="/beimaral26/#faq">FAQ</a>
+        <a class="nav-hide-sm" href="/beimaral26/#sponsors">Sponsors</a>
+        <a href="/beimaral26/teams/">Teams</a>
+        <a class="nav-cta" href="/beimaral26/register/" aria-current="page">Register</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="page-head">
+      <h1>Register your team</h1>
+      <p>The team captain signs in with Telegram. We'll send your contest login there.</p>
+      <p class="register-deadline">Registration closes Friday, December 4 at 23:59 Almaty time.</p>
+    </div>
+
+    <div class="panel" id="app"><p class="muted">Loading…</p></div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <span>Beimaral Cup 2026 · Questions? <a href="https://t.me/not1deal" target="_blank" rel="noopener">@not1deal</a></span>
+      <a href="/beimaral26/teams/">See registered teams</a>
+    </div>
+  </footer>
+
+  <script>
+    const API = "/api/beimaral26";
+    const app = document.getElementById("app");
+    let state = null;
+    let flash = null;
+
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
+    async function api(path, options = {}) {
+      const res = await fetch(API + path, {
+        credentials: "same-origin",
+        headers: { "content-type": "application/json" },
+        ...options,
+      });
+      const data = await res.json().catch(() => ({}));
+      return { ok: res.ok, status: res.status, data };
+    }
+
+    async function load() {
+      const { ok, data } = await api("/me");
+      if (!ok) {
+        app.innerHTML = `<div class="notice notice-err">Couldn't load registration. Refresh the page to try again.</div>`;
+        return;
+      }
+      state = data;
+      render();
+    }
+
+    function render() {
+      if (!state.configured) {
+        app.innerHTML = `<div class="notice notice-info">Registration opens soon. Check back later.</div>`;
+        return;
+      }
+      if (!state.user) return renderSignIn();
+      renderForm();
+    }
+
+    function renderSignIn() {
+      app.innerHTML = `
+        ${flash ? `<div class="notice notice-${flash.type}">${esc(flash.text)}</div>` : ""}
+        <div class="tg-box">
+          <p>${state.registrationOpen ? "Sign in to create or edit your team." : "Registration is closed. Sign in to see your team."}</p>
+          <div class="tg-widget" id="tg-widget"></div>
+          <p class="muted" style="margin:16px 0 0">Allow the bot to message you, so it can send your contest login.</p>
+        </div>`;
+      flash = null;
+      const s = document.createElement("script");
+      s.async = true;
+      s.src = "https://telegram.org/js/telegram-widget.js?22";
+      s.setAttribute("data-telegram-login", state.botName);
+      s.setAttribute("data-size", "large");
+      s.setAttribute("data-radius", "10");
+      s.setAttribute("data-request-access", "write");
+      s.setAttribute("data-onauth", "onTelegramAuth(user)");
+      document.getElementById("tg-widget").appendChild(s);
+    }
+
+    window.onTelegramAuth = async (tgUser) => {
+      app.innerHTML = `<p class="muted">Signing you in…</p>`;
+      const { ok, data } = await api("/auth", { method: "POST", body: JSON.stringify(tgUser) });
+      if (!ok) flash = { type: "err", text: data.error || "Telegram sign-in failed. Try again." };
+      await load();
+    };
+
+    function memberValue(i) {
+      return state.team?.members?.[i] ?? (i === 0 ? [state.user.firstName, state.user.lastName].filter(Boolean).join(" ") : "");
+    }
+
+    function renderForm() {
+      const t = state.team;
+      const u = state.user;
+      const open = state.registrationOpen;
+      const who = u.username ? "@" + u.username : [u.firstName, u.lastName].filter(Boolean).join(" ");
+      const onsite = t ? t.onsite : null;
+      const dis = open ? "" : "disabled";
+
+      app.innerHTML = `
+        <div class="signed-in">
+          <span>Signed in as <b>${esc(who)}</b></span>
+          <button class="btn btn-ghost" id="logout" type="button">Sign out</button>
+        </div>
+        ${flash ? `<div class="notice notice-${flash.type}" role="status">${esc(flash.text)}</div>` : ""}
+        ${!open ? `<div class="notice notice-info">Registration is closed. ${t ? "Your team is registered." : "You didn't register a team."}</div>` : ""}
+        <form id="team-form" novalidate>
+          <div class="field">
+            <label for="name">Team name</label>
+            <input type="text" id="name" name="name" maxlength="40" placeholder="Segfault Survivors" value="${esc(t?.name)}" ${dis}>
+          </div>
+          <div class="field">
+            <label for="organization">School, university, or company</label>
+            <input type="text" id="organization" name="organization" maxlength="80" placeholder="NIS Taldykorgan" value="${esc(t?.organization)}" ${dis}>
+          </div>
+          <div class="field" id="members-field">
+            <span class="label">Members <span class="hint">· full names, 1 to 3 people</span></span>
+            <div class="members">
+              ${[0, 1, 2].map((i) => `
+                <div class="member-row">
+                  <span>${i === 0 ? "Captain" : `Member ${i + 1}`}</span>
+                  <input type="text" name="member" maxlength="60" aria-label="${i === 0 ? "Captain full name" : `Member ${i + 1} full name`}"
+                    placeholder="${i === 0 ? "Aruzhan Nurlanova" : "Optional"}" value="${esc(memberValue(i))}" ${dis}>
+                </div>`).join("")}
+            </div>
+          </div>
+          <div class="field" id="onsite-field">
+            <span class="label">Participation</span>
+            <div class="choice">
+              <label><input type="radio" name="onsite" value="onsite" ${onsite === true ? "checked" : ""} ${dis}><span>Onsite<small>At SDU University. University students only, bring one laptop</small></span></label>
+              <label><input type="radio" name="onsite" value="online" ${onsite === false ? "checked" : ""} ${dis}><span>Online<small>Compete from anywhere</small></span></label>
+            </div>
+          </div>
+          <div class="field">
+            <label class="check"><input type="checkbox" name="women" ${t?.women ? "checked" : ""} ${dis}><span>All members are women <span class="hint">· eligible for the best women's team prize</span></span></label>
+          </div>
+          ${open ? `
+          <div class="actions" style="margin-top:8px">
+            <button class="btn btn-primary" type="submit" id="save">${t ? "Save changes" : "Register team"}</button>
+            ${t ? `<button class="btn btn-ghost btn-danger" type="button" id="withdraw">Withdraw team</button>` : ""}
+          </div>` : ""}
+        </form>`;
+      flash = null;
+
+      document.getElementById("logout").onclick = async () => {
+        await api("/logout", { method: "POST" });
+        await load();
+      };
+      if (!open) return;
+      document.getElementById("team-form").onsubmit = save;
+      app.querySelectorAll("input").forEach((el) => el.addEventListener("input", () => clearError(el.closest(".field"))));
+      const w = document.getElementById("withdraw");
+      if (w) w.onclick = withdraw;
+    }
+
+    function clearError(field) {
+      if (!field) return;
+      field.querySelector(".field-error")?.remove();
+      field.querySelectorAll("[aria-invalid]").forEach((el) => el.removeAttribute("aria-invalid"));
+    }
+
+    function showError(fieldEl, message) {
+      if (!fieldEl) return;
+      clearError(fieldEl);
+      fieldEl.querySelectorAll("input[type=text]").forEach((el, i) => { if (i === 0 || el.value.trim()) el.setAttribute("aria-invalid", "true"); });
+      const p = document.createElement("p");
+      p.className = "field-error";
+      p.textContent = message;
+      fieldEl.appendChild(p);
+    }
+
+    async function save(e) {
+      e.preventDefault();
+      const f = e.target;
+      const choice = f.querySelector("input[name=onsite]:checked");
+      const body = {
+        name: f.elements.namedItem("name").value,
+        organization: f.elements.namedItem("organization").value,
+        members: [...f.querySelectorAll("input[name=member]")].map((el) => ({ fullName: el.value })),
+        onsite: choice ? choice.value === "onsite" : null,
+        women: f.women.checked,
+      };
+      app.querySelectorAll(".field").forEach(clearError);
+      const btn = document.getElementById("save");
+      btn.disabled = true;
+      btn.textContent = "Saving…";
+      const { ok, status, data } = await api("/team", { method: "PUT", body: JSON.stringify(body) });
+
+      if (ok) {
+        flash = { type: "ok", text: status === 201 ? "Team registered. Our bot will send your contest login to your Telegram before the contest." : "Changes saved." };
+        state.team = data.team;
+        renderForm();
+        return;
+      }
+      if (status === 401) { flash = { type: "err", text: "Your session expired. Sign in again." }; return load(); }
+      btn.disabled = false;
+      btn.textContent = state.team ? "Save changes" : "Register team";
+      const fields = data.fields || {};
+      const map = { name: "name", organization: "organization", members: "members-field", onsite: "onsite-field" };
+      for (const [k, msg] of Object.entries(fields)) {
+        const el = document.getElementById(map[k]);
+        showError(el?.classList.contains("field") ? el : el?.closest(".field"), msg);
+      }
+      if (!Object.keys(fields).length) {
+        const n = document.createElement("div");
+        n.className = "notice notice-err";
+        n.textContent = data.error || "Something went wrong. Try again.";
+        f.prepend(n);
+      }
+    }
+
+    async function withdraw() {
+      if (!confirm(`Withdraw "${state.team.name}"? It will be removed from the teams list.`)) return;
+      const { ok, data } = await api("/team", { method: "DELETE" });
+      flash = ok ? { type: "ok", text: "Your team was withdrawn." } : { type: "err", text: data.error || "Couldn't withdraw. Try again." };
+      if (ok) state.team = null;
+      renderForm();
+    }
+
+    load();
+  </script>
+</body>
+</html>

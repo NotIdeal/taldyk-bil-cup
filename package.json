@@ -1,0 +1,13 @@
+{
+  "name": "mezuncup-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "b26:dev": "node scripts/beimaral26-dev.mjs",
+    "b26:export": "node scripts/beimaral26-credentials.mjs export",
+    "b26:send": "node scripts/beimaral26-credentials.mjs send"
+  },
+  "dependencies": {
+    "@netlify/blobs": "^8.1.0"
+  }
+}

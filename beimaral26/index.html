@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Beimaral Cup 2026</title>
+  <meta name="description" content="Beimaral Cup 2026, the third edition. December 6 at SDU University and online. 500,000 ₸ prize pool. Teams of up to three, four hours, ICPC rules. Registration closes December 4.">
+  <link rel="stylesheet" href="/beimaral26/assets/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="/beimaral26/"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 6h2a2 2 0 0 1 0 4h-2.3"/><path d="M7 6H5a2 2 0 0 0 0 4h2.3"/></svg></span>Beimaral Cup</a>
+      <nav class="nav" aria-label="Main">
+        <a class="nav-hide-sm" href="#prizes">Prizes</a>
+        <a class="nav-hide-sm" href="#schedule">Schedule</a>
+        <a class="nav-hide-sm" href="#faq">FAQ</a>
+        <a class="nav-hide-sm" href="#sponsors">Sponsors</a>
+        <a href="/beimaral26/teams/">Teams</a>
+        <a class="nav-cta" href="/beimaral26/register/">Register</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="top">
+    <canvas id="hero-bg" aria-hidden="true"></canvas>
+    <section class="hero">
+      <div class="wrap">
+        <div class="hero-tags">
+          <span class="edition"><span class="edition-num">3rd</span> edition</span>
+          <span class="pill">Solve. Compete. Win.</span>
+        </div>
+        <h1>Beimaral Cup <span>2026</span></h1>
+        <p class="lead">Back for the third year. Teams of up to three solve algorithmic problems in four hours under ICPC rules, onsite or online.</p>
+        <p class="hero-when">December 6, 12:00 · SDU University</p>
+        <div class="deadline" id="deadline" role="status">
+          <span class="deadline-dot" aria-hidden="true"></span>
+          <span><b id="deadline-left">Registration closes Friday, December 4</b><span class="deadline-sep"> · </span><span class="deadline-date" id="deadline-date">Dec 4, 23:59 Almaty time</span></span>
+        </div>
+        <div class="actions">
+          <a class="btn btn-primary" href="/beimaral26/register/">Register your team</a>
+          <a class="btn" href="/beimaral26/teams/">View teams <span class="btn-count" id="team-count" hidden></span></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="prize-block" id="prizes">
+      <div class="wrap">
+        <div class="prize-head">
+          <h2>Prizes</h2>
+          <p class="prize-pool">Prize pool <b>500,000 ₸</b></p>
+        </div>
+        <div class="prize-grid">
+          <div class="prize prize-1">
+            <span class="medal" aria-hidden="true">1</span>
+            <p class="place">1st place</p>
+            <p class="amount">200,000 ₸</p>
+          </div>
+          <div class="prize prize-2">
+            <span class="medal" aria-hidden="true">2</span>
+            <p class="place">2nd place</p>
+            <p class="amount">150,000 ₸</p>
+          </div>
+          <div class="prize prize-3">
+            <span class="medal" aria-hidden="true">3</span>
+            <p class="place">3rd place</p>
+            <p class="amount">100,000 ₸</p>
+          </div>
+          <div class="prize prize-w">
+            <span class="medal" aria-hidden="true">W</span>
+            <p class="place">Best women's team</p>
+            <p class="amount">50,000 ₸</p>
+          </div>
+        </div>
+      </div>
+    </section>
+    </div>
+
+    <section class="section" id="about">
+      <div class="wrap">
+        <h2>How it works</h2>
+        <p class="section-sub">One team, one laptop, four hours.</p>
+        <div class="grid-3">
+          <div class="card"><h3>1–3 people per team</h3><p>Onsite teams bring their own laptop, one per team. We can't provide computers. Online teams follow the same rules.</p></div>
+          <div class="card"><h3>ICPC rules</h3><p>Teams are ranked by problems solved, then by penalty time. Expect Codeforces-style problems.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="schedule">
+      <div class="wrap">
+        <h2>Schedule</h2>
+        <p class="section-sub">Sunday, December 6. All times are Almaty time (UTC+5).</p>
+        <ol class="timeline">
+          <li><time>10:30</time><span>Arrival and check-in. Set up your laptop</span></li>
+          <li><time>12:00</time><span>Contest starts</span></li>
+          <li><time>15:00</time><span>Scoreboard freeze</span></li>
+          <li><time>16:00</time><span>Contest ends</span></li>
+          <li><time>16:20</time><span>Awards ceremony</span></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section faq" id="faq">
+      <div class="wrap">
+        <h2>FAQ</h2>
+        <p class="section-sub">Can't find your answer? Message <a href="https://t.me/not1deal" target="_blank" rel="noopener">@not1deal</a> on Telegram.</p>
+        <details><summary>Who can participate?</summary><p>Onsite participation is for university students only. Online teams are open to everyone.</p></details>
+        <details><summary>Do we need our own laptop?</summary><p>Yes. Each onsite team brings one laptop. We can't provide computers.</p></details>
+        <details><summary>How many people can be on a team?</summary><p>One to three. One person registers the team and becomes its captain.</p></details>
+        <details><summary>Can I take part online?</summary><p>Yes. Choose "Online" when you register. Online teams get the same problems at the same time.</p></details>
+        <details><summary>Who can win the best women's team prize?</summary><p>Any team where every member is a woman. Tick "All members are women" when you register.</p></details>
+        <details><summary>How do I get my contest login?</summary><p>Our Telegram bot sends the login and password to the team captain before the contest. Keep the bot unblocked so the message reaches you.</p></details>
+        <details><summary>Can I change my team after registering?</summary><p>Yes. Sign in with the same Telegram account on the registration page and edit your team until registration closes.</p></details>
+      </div>
+    </section>
+
+    <section class="section" id="details">
+      <div class="wrap">
+        <h2>Key details</h2>
+        <p class="section-sub">All times are Almaty time (UTC+5).</p>
+        <div class="facts">
+          <div class="fact"><p class="fact-label">Contest</p><p class="fact-value">December 6, 12:00</p></div>
+          <div class="fact"><p class="fact-label">Registration closes</p><p class="fact-value">December 4, 23:59</p></div>
+          <div class="fact"><p class="fact-label">Venue</p><p class="fact-value">SDU University</p></div>
+        </div>
+        <div class="channels">
+          <a class="channel" href="https://t.me/beimaralll" target="_blank" rel="noopener">
+            <span class="channel-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4 3 11l6 2.5L11 20l3-4.5 5 3.5z"/><path d="m9 13.5 8-6.5"/></svg></span>
+            <span class="channel-text">
+              <span class="channel-title">Beigut Beisenkhan</span>
+              <span class="channel-sub">@beimaralll · Follow the organizer's channel on Telegram.</span>
+            </span>
+            <span class="btn btn-primary channel-btn">Subscribe</span>
+          </a>
+          <a class="channel channel-alt" href="https://t.me/sduacm" target="_blank" rel="noopener">
+            <span class="channel-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4 3 11l6 2.5L11 20l3-4.5 5 3.5z"/><path d="m9 13.5 8-6.5"/></svg></span>
+            <span class="channel-text">
+              <span class="channel-title">SDU ACM</span>
+              <span class="channel-sub">@sduacm · Contest news, announcements, and results.</span>
+            </span>
+            <span class="btn channel-btn">Join</span>
+          </a>
+        </div>
+        <p class="contact-line">Questions about the contest? Message <a href="https://t.me/not1deal" target="_blank" rel="noopener">@not1deal</a> on Telegram.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="/beimaral26/register/">Register your team</a>
+        </div>
+      </div>
+    </section>
+    <section class="section" id="sponsors">
+      <div class="wrap">
+        <h2>Sponsors</h2>
+        <p class="section-sub">Beimaral Cup 2026 is made possible by</p>
+        <div class="sponsor-grid">
+          <a class="sponsor" href="https://t.me/beimaralll" target="_blank" rel="noopener"><span class="sponsor-mark sponsor-mark-trophy" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 6h2a2 2 0 0 1 0 4h-2.3"/><path d="M7 6H5a2 2 0 0 0 0 4h2.3"/></svg></span><span class="sponsor-name">Beigut Beisenkhan</span></a>
+          <div class="sponsor"><span class="sponsor-mark sponsor-mark-logo"><img src="/beimaral26/assets/sponsors/sdu.png" alt="SDU University logo" width="48" height="48"></span><span class="sponsor-name">SDU University</span></div>
+          <div class="sponsor"><span class="sponsor-mark sponsor-mark-logo"><img src="/beimaral26/assets/sponsors/sdu-alumni.png" alt="SDU 30th anniversary logo" width="48" height="48"></span><span class="sponsor-name">SDU Alumni</span></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <span>Beimaral Cup 2026 · third edition</span>
+      <span>Questions? <a href="https://t.me/not1deal" target="_blank" rel="noopener">@not1deal</a> · News: <a href="https://t.me/sduacm" target="_blank" rel="noopener">@sduacm</a></span>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/d3-delaunay@6.0.4/dist/d3-delaunay.min.js"></script>
+  <script src="/beimaral26/assets/voronoi.js"></script>
+  <script>
+    (() => {
+      const closesAt = new Date("2026-12-05T00:00:00+05:00").getTime();
+      const left = document.getElementById("deadline-left");
+      const box = document.getElementById("deadline");
+      const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+      function tick() {
+        const ms = closesAt - Date.now();
+        if (ms <= 0) {
+          box.classList.add("deadline-closed");
+          left.textContent = "Registration is closed";
+          document.getElementById("deadline-date").textContent = "See you on December 6";
+          document.querySelectorAll('a[href="/beimaral26/register/"].btn').forEach((a) => (a.hidden = true));
+          return;
+        }
+        const min = Math.floor(ms / 60000);
+        const d = Math.floor(min / 1440), h = Math.floor((min % 1440) / 60), m = min % 60;
+        left.textContent = "Registration closes in " +
+          (d > 0 ? `${plural(d, "day")} ${plural(h, "hour")}` : h > 0 ? `${plural(h, "hour")} ${m} min` : `${m} min`);
+        setTimeout(tick, 30000);
+      }
+      tick();
+    })();
+
+    fetch("/api/beimaral26/teams").then((r) => r.json()).then((d) => {
+      if (!Array.isArray(d.teams) || !d.teams.length) return;
+      const el = document.getElementById("team-count");
+      el.textContent = d.teams.length;
+      el.hidden = false;
+    }).catch(() => {});
+  </script>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Teams · Beimaral Cup 2026</title>
+  <link rel="stylesheet" href="/beimaral26/assets/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="/beimaral26/"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 6h2a2 2 0 0 1 0 4h-2.3"/><path d="M7 6H5a2 2 0 0 0 0 4h2.3"/></svg></span>Beimaral Cup</a>
+      <nav class="nav" aria-label="Main">
+        <a class="nav-hide-sm" href="/beimaral26/#schedule">Schedule</a>
+        <a class="nav-hide-sm" href="/beimaral26/#faq">FAQ</a>
+        <a class="nav-hide-sm" href="/beimaral26/#sponsors">Sponsors</a>
+        <a href="/beimaral26/teams/" aria-current="page">Teams</a>
+        <a class="nav-cta" href="/beimaral26/register/">Register</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="page-head">
+      <h1>Registered teams <span class="count" id="count"></span></h1>
+      <p>New registrations show up here within a minute.</p>
+    </div>
+
+    <div class="teams-bar">
+      <div class="filters" role="group" aria-label="Filter teams">
+        <button type="button" data-filter="all" aria-pressed="true">All</button>
+        <button type="button" data-filter="onsite" aria-pressed="false">Onsite</button>
+        <button type="button" data-filter="online" aria-pressed="false">Online</button>
+        <button type="button" data-filter="women" aria-pressed="false">Women</button>
+      </div>
+      <input type="text" id="search" placeholder="Search teams, members, schools" aria-label="Search teams">
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>#</th><th>Team</th><th>Members</th><th>Organization</th><th>Format</th></tr></thead>
+        <tbody id="rows"><tr><td colspan="5" class="empty">Loading…</td></tr></tbody>
+      </table>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <span>Beimaral Cup 2026 · Questions? <a href="https://t.me/not1deal" target="_blank" rel="noopener">@not1deal</a></span>
+      <a href="/beimaral26/register/">Register your team</a>
+    </div>
+  </footer>
+
+  <script>
+    const rows = document.getElementById("rows");
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+    let teams = [];
+    let filter = "all";
+
+    function draw() {
+      const q = document.getElementById("search").value.trim().toLowerCase();
+      const list = teams
+        .map((t, i) => ({ ...t, n: i + 1 }))
+        .filter((t) => filter === "all" || (filter === "onsite" && t.onsite) || (filter === "online" && !t.onsite) || (filter === "women" && t.women))
+        .filter((t) => !q || [t.name, t.organization, ...t.members].join(" ").toLowerCase().includes(q));
+
+      if (!teams.length) {
+        rows.innerHTML = `<tr><td colspan="5" class="empty">Be the first to register. <a href="/beimaral26/register/">Register your team</a></td></tr>`;
+        return;
+      }
+      if (!list.length) {
+        rows.innerHTML = `<tr><td colspan="5" class="empty">No teams match your search.</td></tr>`;
+        return;
+      }
+      rows.innerHTML = list.map((t) => `
+        <tr>
+          <td class="num">${t.n}</td>
+          <td class="team">${esc(t.name)}</td>
+          <td class="members-cell">${t.members.map(esc).join(", ")}</td>
+          <td>${esc(t.organization)}</td>
+          <td><span class="tag">${t.onsite ? "Onsite" : "Online"}</span>${t.women ? `<span class="tag tag-accent">Women</span>` : ""}</td>
+        </tr>`).join("");
+    }
+
+    document.querySelectorAll("[data-filter]").forEach((b) => b.addEventListener("click", () => {
+      filter = b.dataset.filter;
+      document.querySelectorAll("[data-filter]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      draw();
+    }));
+    document.getElementById("search").addEventListener("input", draw);
+
+    fetch("/api/beimaral26/teams")
+      .then((r) => r.json())
+      .then((d) => {
+        teams = d.teams || [];
+        document.getElementById("count").textContent = teams.length;
+        draw();
+      })
+      .catch(() => { rows.innerHTML = `<tr><td colspan="5" class="empty">Couldn't load teams. Refresh to try again.</td></tr>`; });
+  </script>
+</body>
+</html>
