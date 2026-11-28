@@ -73,12 +73,12 @@
         return;
       }
       rows.innerHTML = list.map((t) => `
-        <tr>
+        <tr class="${t.onsite ? "row-onsite" : ""}">
           <td class="num">${t.n}</td>
           <td class="team">${esc(t.name)}</td>
           <td class="members-cell">${t.members.map(esc).join(", ")}</td>
           <td>${esc(t.organization)}</td>
-          <td><span class="tag">${t.onsite ? "Onsite" : "Online"}</span>${t.women ? `<span class="tag tag-accent">Women</span>` : ""}</td>
+          <td><span class="tag${t.onsite ? " tag-onsite" : ""}">${t.onsite ? "Onsite" : "Online"}</span>${t.women ? `<span class="tag tag-accent">Women</span>` : ""}</td>
         </tr>`).join("");
     }
 

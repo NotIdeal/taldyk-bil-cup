@@ -144,13 +144,13 @@
         const tg = u
           ? `<a href="https://t.me/${esc(t.owner.username)}" target="_blank" rel="noopener">${esc(u)}</a><small>${esc(name)} · id ${esc(t.ownerId)}</small>`
           : `<span>${esc(name) || "No username"}</span><small>id ${esc(t.ownerId)} · no @username</small>`;
-        return `<tr>
+        return `<tr class="${t.onsite ? "row-onsite" : ""}">
           <td class="num">${t.n}</td>
           <td class="team wrap-cell">${esc(t.name)}</td>
           <td class="members-cell">${t.members.map((m) => esc(m.fullName)).join(", ")}</td>
           <td class="wrap-cell">${esc(t.organization)}</td>
           <td class="tg">${tg}</td>
-          <td><span class="tag">${t.onsite ? "Onsite" : "Online"}</span>${t.women ? `<span class="tag tag-accent">Women</span>` : ""}</td>
+          <td><span class="tag${t.onsite ? " tag-onsite" : ""}">${t.onsite ? "Onsite" : "Online"}</span>${t.women ? `<span class="tag tag-accent">Women</span>` : ""}</td>
           <td class="when">${esc(fmtDate(t.createdAt))}</td>
         </tr>`;
       }).join("");

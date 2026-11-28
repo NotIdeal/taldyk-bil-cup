@@ -318,3 +318,12 @@ a.sponsor:hover { border-color: var(--border-2); }
 .contact-line { margin-top: 14px; font-size: 14px; color: var(--text-2); }
 .btn-telegram { background: #2aabee; border-color: #2aabee; color: #ffffff; height: 48px; padding: 0 22px; font-size: 16px; }
 .btn-telegram:hover { background: #229ed9; border-color: #229ed9; color: #ffffff; }
+
+/* Onsite teams stand out in green */
+.tag-onsite { background: var(--ok-bg); color: var(--ok-text); font-weight: 500; }
+tr.row-onsite td { background: color-mix(in srgb, var(--ok-bg) 45%, transparent); }
+tr.row-onsite td:first-child { box-shadow: inset 4px 0 0 #1d9e75; }
+@media (max-width: 640px) {
+  tr.row-onsite { background: color-mix(in srgb, var(--ok-bg) 45%, transparent); box-shadow: inset 4px 0 0 #1d9e75; }
+  tr.row-onsite td, tr.row-onsite td:first-child { background: none; box-shadow: none; }
+}
