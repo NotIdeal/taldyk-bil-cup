@@ -107,6 +107,8 @@ export async function handle(req, env) {
           registrationOpen,
           closesAt,
           botName: configured ? env.TELEGRAM_BOT_NAME : null,
+          // The numeric bot id is public; Telegram's login page needs it.
+          botId: configured ? env.TELEGRAM_BOT_TOKEN.split(":")[0] : null,
           user,
           team: team ? publicTeam(team) : null,
         });
@@ -116,7 +118,11 @@ export async function handle(req, env) {
         if (!configured) return fail(503, "Registration isn't set up yet.");
         const body = await req.json().catch(() => null);
         const tgUser = verifyTelegramAuth(body, env.TELEGRAM_BOT_TOKEN);
-        if (!tgUser) return fail(401, "Telegram sign-in failed. Try again.");
+        if (!tgUser) {
+          const age = body?.auth_date ? Math.floor(Date.now() / 1000) - Number(body.auth_date) : null;
+          console.warn("telegram auth rejected", { hasHash: Boolean(body?.hash), id: body?.id ?? null, ageSec: age });
+          return fail(401, "Telegram sign-in failed. Try again.");
+        }
         return json(200, { user: tgUser }, { "set-cookie": sessionCookie(signSession(tgUser, env.SESSION_SECRET, SESSION_TTL), SESSION_TTL) });
       }
 

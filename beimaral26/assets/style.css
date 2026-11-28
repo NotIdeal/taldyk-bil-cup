@@ -316,3 +316,5 @@ a.sponsor:hover { border-color: var(--border-2); }
 .channel-alt .channel-icon { background: var(--surface-2); color: var(--accent); }
 .channel-alt:hover .channel-btn { background: var(--surface-2); border-color: var(--border-2); }
 .contact-line { margin-top: 14px; font-size: 14px; color: var(--text-2); }
+.btn-telegram { background: #2aabee; border-color: #2aabee; color: #ffffff; height: 48px; padding: 0 22px; font-size: 16px; }
+.btn-telegram:hover { background: #229ed9; border-color: #229ed9; color: #ffffff; }

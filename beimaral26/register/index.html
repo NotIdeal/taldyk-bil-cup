@@ -79,27 +79,46 @@
         ${flash ? `<div class="notice notice-${flash.type}">${esc(flash.text)}</div>` : ""}
         <div class="tg-box">
           <p>${state.registrationOpen ? "Sign in to create or edit your team." : "Registration is closed. Sign in to see your team."}</p>
-          <div class="tg-widget" id="tg-widget"></div>
-          <p class="muted" style="margin:16px 0 0">Allow the bot to message you, so it can send your contest login.</p>
+          <a class="btn btn-telegram" id="tg-login" href="${esc(telegramLoginUrl())}">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4 3 11l6 2.5L11 20l3-4.5 5 3.5z"/><path d="m9 13.5 8-6.5"/></svg>
+            Log in with Telegram
+          </a>
+          <p class="muted" style="margin:16px 0 0">Telegram asks you to confirm. Allow the bot to message you, so it can send your contest login.</p>
         </div>`;
       flash = null;
-      const s = document.createElement("script");
-      s.async = true;
-      s.src = "https://telegram.org/js/telegram-widget.js?22";
-      s.setAttribute("data-telegram-login", state.botName);
-      s.setAttribute("data-size", "large");
-      s.setAttribute("data-radius", "10");
-      s.setAttribute("data-request-access", "write");
-      s.setAttribute("data-onauth", "onTelegramAuth(user)");
-      document.getElementById("tg-widget").appendChild(s);
     }
 
-    window.onTelegramAuth = async (tgUser) => {
+    // Full-page Telegram login: works in Safari, on phones, and inside Telegram's own browser,
+    // where the pop-up widget can't hand the result back. Telegram returns to this page with
+    // #tgAuthResult=<base64 JSON>.
+    function telegramLoginUrl() {
+      const back = location.origin + location.pathname;
+      return "https://oauth.telegram.org/auth?bot_id=" + encodeURIComponent(state.botId) +
+        "&origin=" + encodeURIComponent(location.origin) +
+        "&request_access=write&return_to=" + encodeURIComponent(back);
+    }
+
+    function takeTelegramResult() {
+      const m = location.hash.match(/[#&?]tgAuthResult=([A-Za-z0-9_=-]*)/);
+      if (!m) return undefined;
+      history.replaceState(null, "", location.pathname + location.search);
+      try {
+        let b64 = m[1].replace(/-/g, "+").replace(/_/g, "/");
+        while (b64.length % 4) b64 += "=";
+        const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+        const data = JSON.parse(new TextDecoder().decode(bytes));
+        return data && typeof data === "object" && data.hash ? data : null;
+      } catch {
+        return null;
+      }
+    }
+
+    async function signInWith(tgUser) {
       app.innerHTML = `<p class="muted">Signing you in…</p>`;
       const { ok, data } = await api("/auth", { method: "POST", body: JSON.stringify(tgUser) });
       if (!ok) flash = { type: "err", text: data.error || "Telegram sign-in failed. Try again." };
       await load();
-    };
+    }
 
     function memberValue(i) {
       return state.team?.members?.[i] ?? (i === 0 ? [state.user.firstName, state.user.lastName].filter(Boolean).join(" ") : "");
@@ -233,7 +252,14 @@
       renderForm();
     }
 
-    load();
+    function handleTelegramReturn() {
+      const r = takeTelegramResult();
+      if (r) { signInWith(r); return true; }
+      if (r === null) { flash = { type: "err", text: "Telegram sign-in was cancelled. Try again." }; load(); return true; }
+      return false;
+    }
+    window.addEventListener("hashchange", handleTelegramReturn);
+    if (!handleTelegramReturn()) load();
   </script>
 </body>
 </html>
