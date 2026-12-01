@@ -17,6 +17,18 @@
     .tg small { display: block; color: var(--text-3); font-family: "JetBrains Mono", monospace; font-size: 12px; }
     .when { color: var(--text-3); font-size: 13px; }
     @media (max-width: 640px) { .admin-table td { white-space: normal; } .admin-table td:nth-child(5) { color: var(--text-2); font-size: 14px; } }
+    .msg { max-width: none; margin-bottom: 24px; }
+    .msg h2 { font-size: 20px; margin-bottom: 4px; }
+    .msg > .muted { margin-bottom: 16px; }
+    .msg textarea { width: 100%; min-height: 230px; padding: 12px 14px; border-radius: var(--radius); border: 1px solid var(--border-2); background: var(--bg); color: var(--text); font: 400 15px/1.5 Inter, system-ui, sans-serif; resize: vertical; }
+    .msg textarea:focus, .msg select:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+    .msg select { height: 44px; padding: 0 12px; border-radius: var(--radius); border: 1px solid var(--border-2); background: var(--bg); color: var(--text); font: 400 15px Inter, system-ui, sans-serif; max-width: 100%; }
+    .msg-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .msg-row select { flex: 1; min-width: 200px; }
+    .msg-log { margin-top: 14px; font-size: 14px; display: grid; gap: 4px; max-height: 260px; overflow: auto; }
+    .msg-log .ok { color: var(--ok-text); }
+    .msg-log .err { color: var(--err); }
+    .msg-log .sum { font-weight: 600; margin-top: 6px; color: var(--text); }
   </style>
 </head>
 <body>
@@ -52,6 +64,34 @@
         <div class="fact"><p class="fact-label">Women teams</p><p class="fact-value" id="s-women">0</p></div>
         <div class="fact"><p class="fact-label">Participants</p><p class="fact-value" id="s-people">0</p></div>
       </div>
+
+      <section class="panel msg" id="msg">
+        <h2>Message captains</h2>
+        <p class="muted">The bot sends this to each team captain on Telegram. Write {team} to insert the team's name.</p>
+        <div class="field">
+          <label for="msg-text">Message</label>
+          <textarea id="msg-text" spellcheck="true"></textarea>
+        </div>
+        <div class="field">
+          <label for="msg-test-team">1. Send a test to one team first</label>
+          <div class="msg-row">
+            <select id="msg-test-team"></select>
+            <button class="btn" type="button" id="msg-test">Send test</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="msg-to">2. Send to everyone in</label>
+          <div class="msg-row">
+            <select id="msg-to">
+              <option value="onsite">Onsite teams</option>
+              <option value="online">Online teams</option>
+              <option value="all">All teams</option>
+            </select>
+            <button class="btn btn-primary" type="button" id="msg-send">Send</button>
+          </div>
+        </div>
+        <div class="msg-log" id="msg-log" role="status"></div>
+      </section>
 
       <div class="admin-bar">
         <input type="text" id="search" placeholder="Search teams, members, @usernames" aria-label="Search teams">
@@ -125,6 +165,7 @@
     const fmtDate = (iso) => new Date(iso).toLocaleString("en-GB", { timeZone: "Asia/Almaty", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
     function draw() {
+      updateMessageUi();
       $("s-total").textContent = teams.length;
       $("s-onsite").textContent = teams.filter((t) => t.onsite).length;
       $("s-online").textContent = teams.filter((t) => !t.onsite).length;
@@ -192,6 +233,94 @@
       $("panel").hidden = true;
       $("login").hidden = false;
       $("signout").hidden = true;
+    });
+
+    // ---- Message captains ----
+    const DRAFT = "b26_admin_msg";
+    const DEFAULT_MSG = `Beimaral Cup 2026 · {team}
+
+Hi! Your team is registered to compete onsite at SDU University on December 6.
+
+We're sending the list of onsite participants to SDU security, so every name has to be correct. Please check that each member's first and last name is written in full, exactly as in their ID.
+
+To fix names: open mezuncup.kz/beimaral26/register/, sign in with Telegram, edit the members, and press "Save changes".
+
+Please do it before December 4, 23:59.
+Questions: @not1deal`;
+    const msgText = $("msg-text");
+    try { msgText.value = sessionStorage.getItem(DRAFT) || DEFAULT_MSG; } catch { msgText.value = DEFAULT_MSG; }
+    msgText.addEventListener("input", () => { try { sessionStorage.setItem(DRAFT, msgText.value); } catch {} });
+
+    const audience = () => {
+      const to = $("msg-to").value;
+      return teams.filter((t) => to === "all" || (to === "onsite" ? t.onsite : !t.onsite));
+    };
+    function updateMessageUi() {
+      const sel = $("msg-test-team");
+      const keep = sel.value;
+      sel.innerHTML = teams.map((t) => `<option value="${esc(t.id)}">${esc(t.name)}${t.owner?.username ? " · @" + esc(t.owner.username) : ""}</option>`).join("");
+      if (keep && teams.some((t) => t.id === keep)) sel.value = keep;
+      const n = audience().length;
+      $("msg-send").textContent = `Send to ${n} captain${n === 1 ? "" : "s"}`;
+    }
+    $("msg-to").addEventListener("change", updateMessageUi);
+
+    function logLine(cls, text) {
+      const p = document.createElement("p");
+      p.className = cls;
+      p.textContent = text;
+      $("msg-log").appendChild(p);
+      $("msg-log").scrollTop = $("msg-log").scrollHeight;
+    }
+
+    async function sendOne(team, text) {
+      const res = await fetch("/api/beimaral26/admin/message", {
+        method: "POST",
+        headers: { "content-type": "application/json", authorization: "Bearer " + store.get() },
+        body: JSON.stringify({ teamId: team.id, text }),
+      }).catch(() => null);
+      if (!res) return "Couldn't reach the server.";
+      if (res.ok) return null;
+      const data = await res.json().catch(() => ({}));
+      return data.error || `HTTP ${res.status}`;
+    }
+
+    function checkText() {
+      const text = msgText.value.trim();
+      if (!text) { $("msg-log").innerHTML = ""; logLine("err", "Write a message first."); msgText.focus(); return null; }
+      return text;
+    }
+
+    $("msg-test").addEventListener("click", async () => {
+      const text = checkText();
+      if (!text) return;
+      const team = teams.find((t) => t.id === $("msg-test-team").value);
+      if (!team) return;
+      $("msg-log").innerHTML = "";
+      $("msg-test").disabled = true;
+      const err = await sendOne(team, text);
+      $("msg-test").disabled = false;
+      logLine(err ? "err" : "ok", err ? `✗ ${team.name}: ${err}` : `✓ Test sent to ${team.name}. Check that captain's Telegram.`);
+    });
+
+    $("msg-send").addEventListener("click", async () => {
+      const text = checkText();
+      if (!text) return;
+      const list = audience();
+      if (!list.length) { $("msg-log").innerHTML = ""; logLine("err", "No teams in this group."); return; }
+      if (!confirm(`Send this message to ${list.length} captain${list.length === 1 ? "" : "s"} on Telegram? This can't be undone.`)) return;
+      $("msg-log").innerHTML = "";
+      $("msg-send").disabled = $("msg-test").disabled = true;
+      let sent = 0;
+      const failed = [];
+      for (const team of list) {
+        const err = await sendOne(team, text);
+        if (err) { failed.push(team); logLine("err", `✗ ${team.name}${team.owner?.username ? " (@" + team.owner.username + ")" : ""}: ${err}`); }
+        else { sent++; logLine("ok", `✓ ${team.name}`); }
+        await new Promise((r) => setTimeout(r, 80));
+      }
+      $("msg-send").disabled = $("msg-test").disabled = false;
+      logLine("sum", `Sent ${sent} of ${list.length}.` + (failed.length ? ` ${failed.length} failed: message them yourself using the @username in the table.` : ""));
     });
 
     const saved = store.get();

@@ -177,6 +177,28 @@ export async function handle(req, env) {
         return json(200, { teams: await allTeams(store) });
       }
 
+      // Sends one message to one team's captain. The organizer panel calls this once per team,
+      // so a large mailing never runs into the function time limit.
+      case "POST /admin/message": {
+        if (!checkBearer(req, env.ADMIN_TOKEN)) return fail(401, "Wrong admin token.");
+        if (!configured) return fail(503, "The bot isn't set up.");
+        const body = await req.json().catch(() => null);
+        const text = typeof body?.text === "string" ? body.text.trim() : "";
+        if (!text) return fail(400, "Write a message first.");
+        if (text.length > 3500) return fail(400, "The message is too long (3,500 characters max).");
+        const team = (await allTeams(store)).find((t) => t.id === body?.teamId);
+        if (!team) return fail(404, "Team not found.");
+        const personal = escapeHtml(text).replaceAll("{team}", `<b>${escapeHtml(team.name)}</b>`);
+        try {
+          await sendTelegram(env.TELEGRAM_BOT_TOKEN, team.ownerId, personal);
+        } catch (e) {
+          return fail(502, e.message.includes("blocked") || e.message.includes("can't initiate")
+            ? "The captain hasn't allowed the bot to message them."
+            : `Telegram: ${e.message}`);
+        }
+        return json(200, { ok: true });
+      }
+
       default:
         return fail(404, "Not found.");
     }
