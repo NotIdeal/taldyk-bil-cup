@@ -6,8 +6,8 @@ const PREFIX = "/api/beimaral26";
 const COOKIE = "b26_session";
 const SESSION_TTL = 30 * 86400;
 const MAX_MEMBERS = 3;
-// End of Friday, December 4, Almaty time (UTC+5).
-const DEFAULT_CLOSES_AT = "2026-12-05T00:00:00+05:00";
+// Friday, December 18, 12:00 noon, Almaty time (UTC+5). The contest moved from Dec 6 to Dec 20.
+const DEFAULT_CLOSES_AT = "2026-12-18T12:00:00+05:00";
 
 const json = (status, body, headers = {}) =>
   new Response(JSON.stringify(body), {

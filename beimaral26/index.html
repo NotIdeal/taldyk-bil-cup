@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Beimaral Cup 2026</title>
-  <meta name="description" content="Beimaral Cup 2026, the third edition. December 6 at SDU University and online. 500,000 ₸ prize pool. Teams of up to three, four hours, ICPC rules. Registration closes December 4.">
+  <meta name="description" content="Beimaral Cup 2026, the third edition. December 20 at SDU University and online. 500,000 ₸ prize pool. Teams of up to three, four hours, ICPC rules. Registration closes December 18, 12:00.">
   <link rel="stylesheet" href="/beimaral26/assets/style.css">
 </head>
 <body>
@@ -33,10 +33,10 @@
         </div>
         <h1>Beimaral Cup <span>2026</span></h1>
         <p class="lead">Back for the third year. Teams of up to three solve algorithmic problems in four hours under ICPC rules, onsite or online.</p>
-        <p class="hero-when">December 6, 12:00 · SDU University</p>
+        <p class="hero-when"><span class="new-date">New date</span>December 20, 12:00 · SDU University</p>
         <div class="deadline" id="deadline" role="status">
           <span class="deadline-dot" aria-hidden="true"></span>
-          <span><b id="deadline-left">Registration closes Friday, December 4</b><span class="deadline-sep"> · </span><span class="deadline-date" id="deadline-date">Dec 4, 23:59 Almaty time</span></span>
+          <span><b id="deadline-left">Registration closes Friday, December 18</b><span class="deadline-sep"> · </span><span class="deadline-date" id="deadline-date">Dec 18, 12:00 Almaty time</span></span>
         </div>
         <div class="actions">
           <a class="btn btn-primary" href="/beimaral26/register/">Register your team</a>
@@ -91,7 +91,7 @@
     <section class="section" id="schedule">
       <div class="wrap">
         <h2>Schedule</h2>
-        <p class="section-sub">Sunday, December 6. All times are Almaty time (UTC+5).</p>
+        <p class="section-sub">Sunday, December 20. All times are Almaty time (UTC+5).</p>
         <ol class="timeline">
           <li><time>10:30</time><span>Arrival and check-in. Set up your laptop</span></li>
           <li><time>12:00</time><span>Contest starts</span></li>
@@ -107,8 +107,8 @@
         <h2>Key details</h2>
         <p class="section-sub">All times are Almaty time (UTC+5).</p>
         <div class="facts">
-          <div class="fact"><p class="fact-label">Contest</p><p class="fact-value">December 6, 12:00</p></div>
-          <div class="fact"><p class="fact-label">Registration closes</p><p class="fact-value">December 4, 23:59</p></div>
+          <div class="fact"><p class="fact-label">Contest</p><p class="fact-value">December 20, 12:00</p></div>
+          <div class="fact"><p class="fact-label">Registration closes</p><p class="fact-value">December 18, 12:00</p></div>
           <div class="fact"><p class="fact-label">Venue</p><p class="fact-value">SDU University</p></div>
         </div>
         <div class="channels">
@@ -173,7 +173,7 @@
   <script src="/beimaral26/assets/voronoi.js"></script>
   <script>
     (() => {
-      const closesAt = new Date("2026-12-05T00:00:00+05:00").getTime();
+      const closesAt = new Date("2026-12-18T12:00:00+05:00").getTime();
       const left = document.getElementById("deadline-left");
       const box = document.getElementById("deadline");
       const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
@@ -182,7 +182,7 @@
         if (ms <= 0) {
           box.classList.add("deadline-closed");
           left.textContent = "Registration is closed";
-          document.getElementById("deadline-date").textContent = "See you on December 6";
+          document.getElementById("deadline-date").textContent = "See you on December 20";
           document.querySelectorAll('a[href="/beimaral26/register/"].btn').forEach((a) => (a.hidden = true));
           return;
         }
