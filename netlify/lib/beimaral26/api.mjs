@@ -84,6 +84,18 @@ export async function sendTelegram(botToken, chatId, html) {
   if (!data.ok) throw new Error(data.description || `Telegram HTTP ${res.status}`);
 }
 
+// Telegram downloads the picture from photoUrl itself, so it must be a public https address.
+export async function sendTelegramPhoto(botToken, chatId, photoUrl, captionHtml) {
+  const res = await fetch(`https://api.telegram.org/bot${botToken}/sendPhoto`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ chat_id: chatId, photo: photoUrl, ...(captionHtml ? { caption: captionHtml, parse_mode: "HTML" } : {}) }),
+    signal: AbortSignal.timeout(15000),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!data.ok) throw new Error(data.description || `Telegram HTTP ${res.status}`);
+}
+
 export async function handle(req, env) {
   const url = new URL(req.url);
   const route = url.pathname.slice(PREFIX.length).replace(/\/+$/, "") || "/";
@@ -186,11 +198,20 @@ export async function handle(req, env) {
         const text = typeof body?.text === "string" ? body.text.trim() : "";
         if (!text) return fail(400, "Write a message first.");
         if (text.length > 3500) return fail(400, "The message is too long (3,500 characters max).");
+        const photoUrl = typeof body?.photoUrl === "string" ? body.photoUrl.trim() : "";
+        if (photoUrl && !/^https:\/\/\S+$/.test(photoUrl)) return fail(400, "The image link must start with https://.");
         const team = (await allTeams(store)).find((t) => t.id === body?.teamId);
         if (!team) return fail(404, "Team not found.");
         const personal = escapeHtml(text).replaceAll("{team}", `<b>${escapeHtml(team.name)}</b>`);
+        // A photo caption holds at most 1,024 characters; a longer text goes as a second message.
+        const visibleLength = text.replaceAll("{team}", team.name).length;
         try {
-          await sendTelegram(env.TELEGRAM_BOT_TOKEN, team.ownerId, personal);
+          if (photoUrl && visibleLength <= 1024) {
+            await sendTelegramPhoto(env.TELEGRAM_BOT_TOKEN, team.ownerId, photoUrl, personal);
+          } else {
+            if (photoUrl) await sendTelegramPhoto(env.TELEGRAM_BOT_TOKEN, team.ownerId, photoUrl, "");
+            await sendTelegram(env.TELEGRAM_BOT_TOKEN, team.ownerId, personal);
+          }
         } catch (e) {
           return fail(502, e.message.includes("blocked") || e.message.includes("can't initiate")
             ? "The captain hasn't allowed the bot to message them."

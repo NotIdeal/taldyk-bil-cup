@@ -23,6 +23,7 @@
     .msg textarea { width: 100%; min-height: 230px; padding: 12px 14px; border-radius: var(--radius); border: 1px solid var(--border-2); background: var(--bg); color: var(--text); font: 400 15px/1.5 Inter, system-ui, sans-serif; resize: vertical; }
     .msg textarea:focus, .msg select:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
     .msg select { height: 44px; padding: 0 12px; border-radius: var(--radius); border: 1px solid var(--border-2); background: var(--bg); color: var(--text); font: 400 15px Inter, system-ui, sans-serif; max-width: 100%; }
+    #msg-photo-preview { display: block; margin-top: 10px; width: 180px; border-radius: 10px; border: 1px solid var(--border); }
     .msg-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
     .msg-row select { flex: 1; min-width: 200px; }
     .msg-log { margin-top: 14px; font-size: 14px; display: grid; gap: 4px; max-height: 260px; overflow: auto; }
@@ -71,6 +72,11 @@
         <div class="field">
           <label for="msg-text">Message</label>
           <textarea id="msg-text" spellcheck="true"></textarea>
+        </div>
+        <div class="field">
+          <label for="msg-photo">Image <span class="hint">· optional, a public https:// link. Clear it to send text only</span></label>
+          <input type="text" id="msg-photo" spellcheck="false">
+          <img id="msg-photo-preview" alt="Image preview" hidden>
         </div>
         <div class="field">
           <label for="msg-test-team">1. Send a test to one team first</label>
@@ -236,20 +242,33 @@
     });
 
     // ---- Message captains ----
-    const DRAFT = "b26_admin_msg";
+    const DRAFT = "b26_admin_msg_v2";
     const DEFAULT_MSG = `Beimaral Cup 2026 · {team}
 
-Hi! Your team is registered to compete onsite at SDU University on December 6.
+⚠️ The contest is moving to Sunday, December 20.
 
-We're sending the list of onsite participants to SDU security, so every name has to be correct. Please check that each member's first and last name is written in full, exactly as in their ID.
+There will be no electricity at SDU University on December 6, so we can't hold the contest that day. Everything else stays the same: start at 12:00 (Almaty time), 4 hours, same prizes. Onsite check-in opens at 10:30.
 
-To fix names: open mezuncup.kz/beimaral26/register/, sign in with Telegram, edit the members, and press "Save changes".
+Your registration is still valid, so you don't need to register again. You can edit your team until December 18, 12:00: mezuncup.kz/beimaral26/register/
 
-Please do it before December 4, 23:59.
+Onsite teams: please make sure every member's full name matches their ID. We pass the list to SDU security.
+
+Sorry for the change, and see you on December 20!
 Questions: @not1deal`;
+    const DEFAULT_PHOTO = "https://mezuncup.kz/beimaral26/assets/announce/new-date.png";
     const msgText = $("msg-text");
     try { msgText.value = sessionStorage.getItem(DRAFT) || DEFAULT_MSG; } catch { msgText.value = DEFAULT_MSG; }
     msgText.addEventListener("input", () => { try { sessionStorage.setItem(DRAFT, msgText.value); } catch {} });
+    const msgPhoto = $("msg-photo");
+    const preview = $("msg-photo-preview");
+    try { msgPhoto.value = sessionStorage.getItem(DRAFT + "_photo") ?? DEFAULT_PHOTO; } catch { msgPhoto.value = DEFAULT_PHOTO; }
+    function showPreview() {
+      const u = msgPhoto.value.trim();
+      preview.hidden = true;
+      if (/^https:\/\//.test(u)) { preview.onload = () => (preview.hidden = false); preview.onerror = () => (preview.hidden = true); preview.src = u; }
+    }
+    msgPhoto.addEventListener("input", () => { try { sessionStorage.setItem(DRAFT + "_photo", msgPhoto.value); } catch {} showPreview(); });
+    showPreview();
 
     const audience = () => {
       const to = $("msg-to").value;
@@ -277,7 +296,7 @@ Questions: @not1deal`;
       const res = await fetch("/api/beimaral26/admin/message", {
         method: "POST",
         headers: { "content-type": "application/json", authorization: "Bearer " + store.get() },
-        body: JSON.stringify({ teamId: team.id, text }),
+        body: JSON.stringify({ teamId: team.id, text, photoUrl: $("msg-photo").value.trim() }),
       }).catch(() => null);
       if (!res) return "Couldn't reach the server.";
       if (res.ok) return null;
