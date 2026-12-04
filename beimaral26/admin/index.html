@@ -23,7 +23,9 @@
     .msg textarea { width: 100%; min-height: 230px; padding: 12px 14px; border-radius: var(--radius); border: 1px solid var(--border-2); background: var(--bg); color: var(--text); font: 400 15px/1.5 Inter, system-ui, sans-serif; resize: vertical; }
     .msg textarea:focus, .msg select:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
     .msg select { height: 44px; padding: 0 12px; border-radius: var(--radius); border: 1px solid var(--border-2); background: var(--bg); color: var(--text); font: 400 15px Inter, system-ui, sans-serif; max-width: 100%; }
-    #msg-photo-preview { display: block; margin-top: 10px; width: 180px; border-radius: 10px; border: 1px solid var(--border); }
+    .msg #msg-photo { min-height: 0; font: 400 13px/1.6 "JetBrains Mono", monospace; }
+    .msg-previews { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+    .msg-previews img { width: 150px; height: 150px; object-fit: cover; border-radius: 10px; border: 1px solid var(--border); }
     .msg-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
     .msg-row select { flex: 1; min-width: 200px; }
     .msg-log { margin-top: 14px; font-size: 14px; display: grid; gap: 4px; max-height: 260px; overflow: auto; }
@@ -74,9 +76,9 @@
           <textarea id="msg-text" spellcheck="true"></textarea>
         </div>
         <div class="field">
-          <label for="msg-photo">Image <span class="hint">· optional, a public https:// link. Clear it to send text only</span></label>
-          <input type="text" id="msg-photo" spellcheck="false">
-          <img id="msg-photo-preview" alt="Image preview" hidden>
+          <label for="msg-photo">Images <span class="hint">· optional, one public https:// link per line, up to 10. Clear to send text only</span></label>
+          <textarea id="msg-photo" spellcheck="false" rows="3"></textarea>
+          <div id="msg-photo-preview" class="msg-previews"></div>
         </div>
         <div class="field">
           <label for="msg-test-team">1. Send a test to one team first</label>
@@ -255,19 +257,25 @@ Onsite teams: please make sure every member's full name matches their ID. We pas
 
 Sorry for the change, and see you on December 20!
 Questions: @not1deal`;
-    const DEFAULT_PHOTO = "https://mezuncup.kz/beimaral26/assets/announce/new-date.png";
+    const DEFAULT_PHOTO = "https://mezuncup.kz/beimaral26/assets/announce/new-date.png\nhttps://mezuncup.kz/beimaral26/assets/announce/sdu-notice.jpg";
     const msgText = $("msg-text");
     try { msgText.value = sessionStorage.getItem(DRAFT) || DEFAULT_MSG; } catch { msgText.value = DEFAULT_MSG; }
     msgText.addEventListener("input", () => { try { sessionStorage.setItem(DRAFT, msgText.value); } catch {} });
     const msgPhoto = $("msg-photo");
     const preview = $("msg-photo-preview");
-    try { msgPhoto.value = sessionStorage.getItem(DRAFT + "_photo") ?? DEFAULT_PHOTO; } catch { msgPhoto.value = DEFAULT_PHOTO; }
+    try { msgPhoto.value = sessionStorage.getItem(DRAFT + "_photos") ?? DEFAULT_PHOTO; } catch { msgPhoto.value = DEFAULT_PHOTO; }
+    const photoList = () => msgPhoto.value.split(/\s+/).map((u) => u.trim()).filter(Boolean);
     function showPreview() {
-      const u = msgPhoto.value.trim();
-      preview.hidden = true;
-      if (/^https:\/\//.test(u)) { preview.onload = () => (preview.hidden = false); preview.onerror = () => (preview.hidden = true); preview.src = u; }
+      preview.innerHTML = "";
+      for (const u of photoList().filter((u) => /^https:\/\//.test(u))) {
+        const img = document.createElement("img");
+        img.alt = "Image preview";
+        img.onerror = () => img.remove();
+        img.src = u;
+        preview.appendChild(img);
+      }
     }
-    msgPhoto.addEventListener("input", () => { try { sessionStorage.setItem(DRAFT + "_photo", msgPhoto.value); } catch {} showPreview(); });
+    msgPhoto.addEventListener("input", () => { try { sessionStorage.setItem(DRAFT + "_photos", msgPhoto.value); } catch {} showPreview(); });
     showPreview();
 
     const audience = () => {
@@ -296,7 +304,7 @@ Questions: @not1deal`;
       const res = await fetch("/api/beimaral26/admin/message", {
         method: "POST",
         headers: { "content-type": "application/json", authorization: "Bearer " + store.get() },
-        body: JSON.stringify({ teamId: team.id, text, photoUrl: $("msg-photo").value.trim() }),
+        body: JSON.stringify({ teamId: team.id, text, photoUrls: photoList() }),
       }).catch(() => null);
       if (!res) return "Couldn't reach the server.";
       if (res.ok) return null;

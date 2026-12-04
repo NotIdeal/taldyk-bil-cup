@@ -96,6 +96,23 @@ export async function sendTelegramPhoto(botToken, chatId, photoUrl, captionHtml)
   if (!data.ok) throw new Error(data.description || `Telegram HTTP ${res.status}`);
 }
 
+// Two to ten pictures arrive as one album; the caption sits on the first one.
+export async function sendTelegramAlbum(botToken, chatId, photoUrls, captionHtml) {
+  const media = photoUrls.map((url, i) => ({
+    type: "photo",
+    media: url,
+    ...(i === 0 && captionHtml ? { caption: captionHtml, parse_mode: "HTML" } : {}),
+  }));
+  const res = await fetch(`https://api.telegram.org/bot${botToken}/sendMediaGroup`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ chat_id: chatId, media }),
+    signal: AbortSignal.timeout(20000),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!data.ok) throw new Error(data.description || `Telegram HTTP ${res.status}`);
+}
+
 export async function handle(req, env) {
   const url = new URL(req.url);
   const route = url.pathname.slice(PREFIX.length).replace(/\/+$/, "") || "/";
@@ -198,20 +215,21 @@ export async function handle(req, env) {
         const text = typeof body?.text === "string" ? body.text.trim() : "";
         if (!text) return fail(400, "Write a message first.");
         if (text.length > 3500) return fail(400, "The message is too long (3,500 characters max).");
-        const photoUrl = typeof body?.photoUrl === "string" ? body.photoUrl.trim() : "";
-        if (photoUrl && !/^https:\/\/\S+$/.test(photoUrl)) return fail(400, "The image link must start with https://.");
+        const rawPhotos = Array.isArray(body?.photoUrls) ? body.photoUrls : [body?.photoUrl];
+        const photos = rawPhotos.filter((u) => typeof u === "string").map((u) => u.trim()).filter(Boolean);
+        if (photos.length > 10) return fail(400, "Telegram allows up to 10 images in one message.");
+        if (photos.some((u) => !/^https:\/\/\S+$/.test(u))) return fail(400, "Each image link must start with https://.");
         const team = (await allTeams(store)).find((t) => t.id === body?.teamId);
         if (!team) return fail(404, "Team not found.");
         const personal = escapeHtml(text).replaceAll("{team}", `<b>${escapeHtml(team.name)}</b>`);
         // A photo caption holds at most 1,024 characters; a longer text goes as a second message.
         const visibleLength = text.replaceAll("{team}", team.name).length;
         try {
-          if (photoUrl && visibleLength <= 1024) {
-            await sendTelegramPhoto(env.TELEGRAM_BOT_TOKEN, team.ownerId, photoUrl, personal);
-          } else {
-            if (photoUrl) await sendTelegramPhoto(env.TELEGRAM_BOT_TOKEN, team.ownerId, photoUrl, "");
-            await sendTelegram(env.TELEGRAM_BOT_TOKEN, team.ownerId, personal);
-          }
+          const fits = visibleLength <= 1024;
+          const caption = fits ? personal : "";
+          if (photos.length === 1) await sendTelegramPhoto(env.TELEGRAM_BOT_TOKEN, team.ownerId, photos[0], caption);
+          else if (photos.length > 1) await sendTelegramAlbum(env.TELEGRAM_BOT_TOKEN, team.ownerId, photos, caption);
+          if (!photos.length || !fits) await sendTelegram(env.TELEGRAM_BOT_TOKEN, team.ownerId, personal);
         } catch (e) {
           return fail(502, e.message.includes("blocked") || e.message.includes("can't initiate")
             ? "The captain hasn't allowed the bot to message them."
