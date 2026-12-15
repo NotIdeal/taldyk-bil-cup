@@ -79,11 +79,16 @@
         ${flash ? `<div class="notice notice-${flash.type}">${esc(flash.text)}</div>` : ""}
         <div class="tg-box">
           <p>${state.registrationOpen ? "Sign in to create or edit your team." : "Registration is closed. Sign in to see your team."}</p>
-          <a class="btn btn-telegram" id="tg-login" href="${esc(telegramLoginUrl())}">
+          <a class="btn btn-telegram" id="tg-login" href="https://t.me/${esc(state.botName)}?start=login">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4 3 11l6 2.5L11 20l3-4.5 5 3.5z"/><path d="m9 13.5 8-6.5"/></svg>
             Log in with Telegram
           </a>
-          <p class="muted" style="margin:16px 0 0">Telegram asks you to confirm. Allow the bot to message you, so it can send your contest login.</p>
+          <ol class="tg-steps">
+            <li>Telegram opens our bot <b>@${esc(state.botName)}</b>. Press <b>Start</b>.</li>
+            <li>The bot sends you a <b>Sign in to Beimaral Cup</b> button. Tap it.</li>
+            <li>This page opens, and you're signed in.</li>
+          </ol>
+          <p class="muted" style="margin:14px 0 0">Bot not opening? <a href="${esc(telegramLoginUrl())}">Use Telegram's login page instead</a>.</p>
         </div>`;
       flash = null;
     }
@@ -258,8 +263,23 @@
       if (r === null) { flash = { type: "err", text: "Telegram sign-in was cancelled. Try again." }; load(); return true; }
       return false;
     }
+    // A sign-in button from the bot opens this page with ?login=<one-time token>.
+    function handleBotLink() {
+      const params = new URLSearchParams(location.search);
+      const token = params.get("login");
+      if (!token) return false;
+      params.delete("login");
+      history.replaceState(null, "", location.pathname + (params.toString() ? "?" + params : ""));
+      app.innerHTML = `<p class="muted">Signing you in…</p>`;
+      api("/auth-link", { method: "POST", body: JSON.stringify({ token }) }).then(({ ok, data }) => {
+        if (!ok) flash = { type: "err", text: data.error || "Sign-in failed. Try again." };
+        load();
+      });
+      return true;
+    }
+
     window.addEventListener("hashchange", handleTelegramReturn);
-    if (!handleTelegramReturn()) load();
+    if (!handleBotLink() && !handleTelegramReturn()) load();
   </script>
 </body>
 </html>

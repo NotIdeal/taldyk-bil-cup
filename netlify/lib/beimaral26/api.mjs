@@ -1,4 +1,4 @@
-import { randomBytes } from "node:crypto";
+import { randomBytes, createHmac, timingSafeEqual } from "node:crypto";
 import { verifyTelegramAuth, signSession, readSession, checkBearer } from "./auth.mjs";
 import { openStore } from "./store.mjs";
 
@@ -6,6 +6,16 @@ const PREFIX = "/api/beimaral26";
 const COOKIE = "b26_session";
 const SESSION_TTL = 30 * 86400;
 const MAX_MEMBERS = 3;
+// Sign-in links the bot sends live 15 minutes. They are signed with a key derived from
+// SESSION_SECRET, so a link can never be used as a session cookie and the other way round.
+const LINK_TTL = 15 * 60;
+const linkSecret = (env) => `${env.SESSION_SECRET}:login-link`;
+const webhookSecret = (env) => createHmac("sha256", env.SESSION_SECRET).update("telegram-webhook").digest("hex");
+const siteUrl = (env) => (env.SITE_URL || "https://mezuncup.kz").replace(/\/+$/, "");
+const sameSecret = (a, b) => {
+  const x = Buffer.from(String(a ?? "")), y = Buffer.from(String(b));
+  return x.length === y.length && timingSafeEqual(x, y);
+};
 // Friday, December 18, 12:00 noon, Almaty time (UTC+5). The contest moved from Dec 6 to Dec 20.
 const DEFAULT_CLOSES_AT = "2026-12-18T12:00:00+05:00";
 
@@ -73,11 +83,11 @@ async function allTeams(store) {
 
 const escapeHtml = (s) => String(s).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
 
-export async function sendTelegram(botToken, chatId, html) {
+export async function sendTelegram(botToken, chatId, html, extra = {}) {
   const res = await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ chat_id: chatId, text: html, parse_mode: "HTML", disable_web_page_preview: true }),
+    body: JSON.stringify({ chat_id: chatId, text: html, parse_mode: "HTML", disable_web_page_preview: true, ...extra }),
     signal: AbortSignal.timeout(5000),
   });
   const data = await res.json().catch(() => ({}));
@@ -113,6 +123,24 @@ export async function sendTelegramAlbum(botToken, chatId, photoUrls, captionHtml
   if (!data.ok) throw new Error(data.description || `Telegram HTTP ${res.status}`);
 }
 
+// Points the bot's webhook at this site, once per warm function instance. It runs only on the
+// real site host, so a deploy preview or a local test never steals the bot.
+let webhookReady = false;
+async function ensureWebhook(env, req) {
+  if (webhookReady) return;
+  const site = siteUrl(env);
+  if (new URL(req.url).host !== new URL(site).host) return;
+  const res = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/setWebhook`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ url: `${site}/api/beimaral26/telegram-webhook`, secret_token: webhookSecret(env), allowed_updates: ["message"] }),
+    signal: AbortSignal.timeout(4000),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (data.ok) webhookReady = true;
+  else console.warn("setWebhook failed:", data.description || res.status);
+}
+
 export async function handle(req, env) {
   const url = new URL(req.url);
   const route = url.pathname.slice(PREFIX.length).replace(/\/+$/, "") || "/";
@@ -130,12 +158,14 @@ export async function handle(req, env) {
 
     switch (`${req.method} ${route}`) {
       case "GET /me": {
+        if (configured) await ensureWebhook(env, req).catch((e) => console.warn("setWebhook error:", e.message));
         const team = teamKey ? await store.get(teamKey) : null;
         return json(200, {
           configured,
           registrationOpen,
           closesAt,
           botName: configured ? env.TELEGRAM_BOT_NAME : null,
+          botLinked: webhookReady,
           // The numeric bot id is public; Telegram's login page needs it.
           botId: configured ? env.TELEGRAM_BOT_TOKEN.split(":")[0] : null,
           user,
@@ -152,6 +182,38 @@ export async function handle(req, env) {
           console.warn("telegram auth rejected", { hasHash: Boolean(body?.hash), id: body?.id ?? null, ageSec: age });
           return fail(401, "Telegram sign-in failed. Try again.");
         }
+        return json(200, { user: tgUser }, { "set-cookie": sessionCookie(signSession(tgUser, env.SESSION_SECRET, SESSION_TTL), SESSION_TTL) });
+      }
+
+      // Sign-in through the bot: anyone who writes to the bot gets a one-time button that opens
+      // the site already signed in. This works on phones, where Telegram's own login page sends
+      // people into the Telegram app and never brings them back.
+      case "POST /telegram-webhook": {
+        if (!configured || !sameSecret(req.headers.get("x-telegram-bot-api-secret-token"), webhookSecret(env))) {
+          return fail(401, "Unauthorized.");
+        }
+        const update = await req.json().catch(() => null);
+        const from = update?.message?.from;
+        if (from && !from.is_bot && update.message.chat?.type === "private") {
+          const tgUser = { id: Number(from.id), username: from.username || null, firstName: from.first_name || "", lastName: from.last_name || "" };
+          const link = `${siteUrl(env)}/beimaral26/register/?login=${encodeURIComponent(signSession(tgUser, linkSecret(env), LINK_TTL))}`;
+          const text =
+            `<b>Beimaral Cup 2026</b>\n\nTap the button below to sign in and register your team.\n` +
+            `The button works for 15 minutes. Need a new one? Send any message here.`;
+          await sendTelegram(env.TELEGRAM_BOT_TOKEN, tgUser.id, text, {
+            reply_markup: { inline_keyboard: [[{ text: "Sign in to Beimaral Cup", url: link }]] },
+          }).catch((e) => console.warn("login link not sent:", e.message));
+        }
+        // Always 200, so Telegram doesn't retry the same update.
+        return json(200, { ok: true });
+      }
+
+      case "POST /auth-link": {
+        if (!configured) return fail(503, "Registration isn't set up yet.");
+        const body = await req.json().catch(() => null);
+        const u = readSession(body?.token, linkSecret(env));
+        if (!u?.id) return fail(401, `This sign-in link has expired. Send any message to @${env.TELEGRAM_BOT_NAME} to get a new one.`);
+        const tgUser = { id: Number(u.id), username: u.username ?? null, firstName: u.firstName || "", lastName: u.lastName || "" };
         return json(200, { user: tgUser }, { "set-cookie": sessionCookie(signSession(tgUser, env.SESSION_SECRET, SESSION_TTL), SESSION_TTL) });
       }
 
