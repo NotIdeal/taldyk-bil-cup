@@ -21,10 +21,13 @@
 
     .section-title { font-size: 20px; margin: 0 0 10px; display: flex; align-items: baseline; gap: 10px; }
     .section-title small { font-size: 13px; font-weight: 400; color: var(--text-3); }
-    .board-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); margin-bottom: 32px; }
+    .board-wrap { overflow: auto; overscroll-behavior: contain; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
+    .board-more { margin: 8px 2px 32px; font-size: 13px; color: var(--text-3); }
+    .board-more:empty { margin-bottom: 32px; }
     .board { width: 100%; border-collapse: collapse; font-size: 15px; }
     .board th, .board td { padding: 7px 5px; text-align: center; border-top: 1px solid var(--border); border-bottom: 0; white-space: nowrap; vertical-align: middle; }
-    .board thead th { border-top: 0; font-weight: 600; background: var(--surface-2); vertical-align: bottom; }
+    .board thead th { border-top: 0; font-weight: 600; background: var(--surface-2); vertical-align: bottom; position: sticky; top: 0; z-index: 1; }
+    .board thead th.team { z-index: 2; }
     .board th.p { min-width: 52px; }
     .board th.p span { display: block; font: 500 11px "JetBrains Mono", monospace; color: var(--text-3); margin-top: 2px; }
     .board th.p span b { color: var(--ok-text); font-weight: 600; }
@@ -146,6 +149,7 @@
         <tbody id="board-body"><tr><td class="empty">Loading…</td></tr></tbody>
       </table>
     </div>
+    <p class="board-more" id="board-more"></p>
 
     <h2 class="section-title">Submissions <small>newest first</small></h2>
     <ol class="feed" id="feed" aria-label="Submissions"><li class="empty">Loading…</li></ol>
@@ -308,9 +312,26 @@
         return `<tr class="r${r.rank}${moved ? " moved" : ""}"><td class="rank">${r.rank}</td><td class="team"><b>${esc(r.team)}</b>${kind}</td><td class="solved-n">${r.solved}</td><td class="pen">${r.pen}</td>${cells}</tr>`;
       }).join("");
       lastRanks = ranks;
+      fitTopTen(list.length);
       const frozen = Date.now() - data.contest.start >= data.contest.freezeAt * 1000 && !data.contest.revealed;
       $("board-note").textContent = frozen ? `frozen at ${at(data.contest.freezeAt)} · ? = result hidden` : "";
     }
+
+    // The standings box shows the top 10; the rest scroll inside it, under a header that stays put.
+    const TOP = 10;
+    function fitTopTen(count) {
+      const wrap = document.querySelector(".board-wrap");
+      const rows = $("board-body").rows;
+      if (count > TOP && rows[TOP - 1]) {
+        const last = rows[TOP - 1];
+        wrap.style.maxHeight = `${last.offsetTop + last.offsetHeight + 2}px`;
+        $("board-more").textContent = `Top ${TOP} of ${count} teams · scroll the table to see everyone`;
+      } else {
+        wrap.style.maxHeight = "";
+        $("board-more").textContent = "";
+      }
+    }
+    addEventListener("resize", () => fitTopTen($("board-body").rows.length));
 
     async function load() {
       try {
