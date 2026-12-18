@@ -281,6 +281,13 @@ td.members-cell { color: var(--text-2); min-width: 220px; }
 .sponsor-mark { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 12px; background: var(--accent-bg); color: var(--accent-text); font: 500 14px "JetBrains Mono", monospace; }
 .sponsor-name { font-size: 18px; font-weight: 600; letter-spacing: -0.01em; }
 @media (max-width: 900px) { .nav a { padding: 6px 8px; } }
+@media (max-width: 420px) {
+  .site-header .wrap { gap: 8px; }
+  .brand { white-space: nowrap; gap: 8px; font-size: 15px; }
+  .nav { gap: 0; }
+  .nav a { padding: 6px 7px; }
+  .nav .nav-cta { margin-left: 4px; }
+}
 a.sponsor { color: inherit; text-decoration: none; }
 a.sponsor:hover { border-color: var(--border-2); }
 .sponsor-main { border-color: var(--accent); }

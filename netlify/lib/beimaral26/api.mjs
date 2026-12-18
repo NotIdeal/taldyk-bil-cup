@@ -1,6 +1,7 @@
 import { randomBytes, createHmac, timingSafeEqual } from "node:crypto";
 import { verifyTelegramAuth, signSession, readSession, checkBearer } from "./auth.mjs";
 import { openStore } from "./store.mjs";
+import { livePayload, liveCheck, readLiveConfig, saveLiveConfig, parseHandles } from "./live.mjs";
 
 const PREFIX = "/api/beimaral26";
 const COOKIE = "b26_session";
@@ -298,6 +299,41 @@ export async function handle(req, env) {
             : `Telegram: ${e.message}`);
         }
         return json(200, { ok: true });
+      }
+
+      // Public live feed. Every viewer gets the same answer, cached a few seconds at the CDN.
+      case "GET /live": {
+        const payload = await livePayload(env, store, allTeams);
+        return json(200, payload, { "netlify-cdn-cache-control": "public, s-maxage=5, stale-while-revalidate=10" });
+      }
+
+      case "GET /admin/live": {
+        if (!checkBearer(req, env.ADMIN_TOKEN)) return fail(401, "Wrong admin token.");
+        return json(200, await liveCheck(env, store, allTeams));
+      }
+
+      case "PUT /admin/live": {
+        if (!checkBearer(req, env.ADMIN_TOKEN)) return fail(401, "Wrong admin token.");
+        const body = await req.json().catch(() => null);
+        const config = await readLiveConfig(store);
+        if (typeof body?.contestId === "string") {
+          const id = body.contestId.trim();
+          if (id && !/^\d{1,7}$/.test(id)) return fail(400, "The contest id is the number in the Codeforces link, like 105432.");
+          config.contestId = id;
+        }
+        if (typeof body?.reveal === "boolean") config.reveal = body.reveal;
+        let errors = [];
+        if (typeof body?.handlesText === "string") {
+          const teams = await allTeams(store);
+          const parsed = parseHandles(body.handlesText, teams);
+          config.handles = parsed.handles;
+          // Keep only "login, team" so passwords pasted with the CSV are never stored.
+          const names = new Map(teams.map((t) => [t.id, t.name]));
+          config.handlesText = Object.entries(parsed.handles).map(([h, id]) => `${h}, ${names.get(id)}`).join("\n");
+          errors = parsed.errors;
+        }
+        await saveLiveConfig(store, config);
+        return json(200, { ok: true, mapped: Object.keys(config.handles || {}).length, errors });
       }
 
       default:

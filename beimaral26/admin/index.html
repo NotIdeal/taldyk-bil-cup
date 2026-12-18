@@ -32,6 +32,11 @@
     .msg-log .ok { color: var(--ok-text); }
     .msg-log .err { color: var(--err); }
     .msg-log .sum { font-weight: 600; margin-top: 6px; color: var(--text); }
+    .live-check { margin-top: 12px; font-size: 14px; display: grid; gap: 4px; }
+    .live-check .ok { color: var(--ok-text); }
+    .live-check .err { color: var(--err); }
+    .live-switch { display: flex; gap: 10px; align-items: center; font-size: 15px; }
+    .live-switch input { width: 18px; height: 18px; accent-color: var(--accent); }
   </style>
 </head>
 <body>
@@ -67,6 +72,28 @@
         <div class="fact"><p class="fact-label">Women teams</p><p class="fact-value" id="s-women">0</p></div>
         <div class="fact"><p class="fact-label">Participants</p><p class="fact-value" id="s-people">0</p></div>
       </div>
+
+      <section class="panel msg" id="live">
+        <h2>Live feed</h2>
+        <p class="muted">Public page with every Codeforces submission: <a href="/beimaral26/live/" target="_blank" rel="noopener">mezuncup.kz/beimaral26/live</a>. Needs CF_API_KEY and CF_API_SECRET in Netlify, from a contest manager's account.</p>
+        <div class="field">
+          <label for="live-contest">Codeforces contest id <span class="hint">· the number in the contest link, e.g. codeforces.com/gym/<b>105432</b></span></label>
+          <div class="msg-row">
+            <input type="text" id="live-contest" inputmode="numeric" autocomplete="off" style="flex:1;min-width:160px">
+            <button class="btn" type="button" id="live-save-id">Save</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="live-handles">Contest logins <span class="hint">· one per line: <code>login, team name</code>, or paste the CSV with the login column filled in. Passwords are ignored</span></label>
+          <textarea id="live-handles" spellcheck="false" rows="5" style="min-height:0;font:400 13px/1.6 'JetBrains Mono',monospace"></textarea>
+          <div class="msg-row" style="margin-top:8px"><button class="btn" type="button" id="live-save-handles">Save logins</button></div>
+        </div>
+        <div class="field">
+          <label class="live-switch"><input type="checkbox" id="live-reveal"> Show verdicts from the frozen hour <span class="hint">· turn on at the awards</span></label>
+        </div>
+        <div class="msg-row"><button class="btn btn-primary" type="button" id="live-check-btn">Check connection</button></div>
+        <div class="live-check" id="live-check" role="status"></div>
+      </section>
 
       <section class="panel msg" id="msg">
         <h2>Message captains</h2>
@@ -167,6 +194,7 @@
       $("panel").hidden = false;
       $("signout").hidden = false;
       draw();
+      liveCheck();
     }
 
     const captain = (t) => t.owner?.username ? "@" + t.owner.username : "";
@@ -242,6 +270,43 @@
       $("login").hidden = false;
       $("signout").hidden = true;
     });
+
+    // ---- Live feed ----
+    const liveApi = (method, body) => fetch("/api/beimaral26/admin/live", {
+      method, cache: "no-store",
+      headers: { authorization: "Bearer " + store.get(), ...(body ? { "content-type": "application/json" } : {}) },
+      body: body ? JSON.stringify(body) : undefined,
+    }).then((r) => r.json().then((d) => (r.ok ? d : Promise.reject(new Error(d.error || "Request failed.")))));
+    function liveLog(lines) { $("live-check").innerHTML = lines.map(([cls, t]) => `<div class="${cls}">${esc(t)}</div>`).join(""); }
+    async function liveCheck() {
+      liveLog([["", "Checking Codeforces…"]]);
+      try {
+        const r = await liveApi("GET");
+        $("live-contest").value = r.contestId || "";
+        $("live-reveal").checked = r.reveal;
+        if (document.activeElement !== $("live-handles")) $("live-handles").value = r.handlesText || "";
+        const out = [[r.keySet ? "ok" : "err", r.keySet ? "✓ Codeforces API key is set" : "✗ CF_API_KEY / CF_API_SECRET aren't set in Netlify. Only a public contest will work."],
+          ["", `${r.mapped} logins tied to teams`]];
+        if (r.ok) {
+          out.push(["ok", `✓ ${r.name}: ${r.problems ?? "?"} problems, ${r.submissions} contest submissions so far`]);
+          if (r.unmapped?.length) out.push(["err", `Not tied to a team (shown only under All): ${r.unmapped.join(", ")}`]);
+        } else out.push(["err", "✗ " + r.error]);
+        liveLog(out);
+      } catch (e) { liveLog([["err", "✗ " + e.message]]); }
+    }
+    async function liveSave(body, done) {
+      try {
+        const r = await liveApi("PUT", body);
+        liveLog([["ok", done(r)], ...r.errors.map((e) => ["err", e])]);
+      } catch (e) { liveLog([["err", "✗ " + e.message]]); }
+    }
+    $("live-save-id").addEventListener("click", () => liveSave({ contestId: $("live-contest").value }, () => "✓ Contest id saved. Press Check connection to test it."));
+    $("live-save-handles").addEventListener("click", () => liveSave({ handlesText: $("live-handles").value }, (r) => `✓ ${r.mapped} logins saved`).then(liveCheck));
+    $("live-reveal").addEventListener("change", (e) => {
+      if (e.target.checked && !confirm("Show the hidden verdicts from the last hour to everyone on the live page?")) { e.target.checked = false; return; }
+      liveSave({ reveal: e.target.checked }, () => (e.target.checked ? "✓ Frozen verdicts are now visible" : "✓ Frozen verdicts are hidden again"));
+    });
+    $("live-check-btn").addEventListener("click", liveCheck);
 
     // ---- Message captains ----
     const DRAFT = "b26_admin_msg_v3";

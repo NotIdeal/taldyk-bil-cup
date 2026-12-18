@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Live · Beimaral Cup 2026</title>
+  <meta name="description" content="Live submissions from Beimaral Cup 2026: who submitted which problem, as it happens.">
+  <link rel="stylesheet" href="/beimaral26/assets/style.css">
+  <style>
+    .live-head { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: flex-end; justify-content: space-between; }
+    .live-title { display: flex; align-items: center; gap: 12px; }
+    .live-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--text-3); flex: none; }
+    .live-dot.on { background: #e5484d; box-shadow: 0 0 0 0 rgba(229, 72, 77, 0.5); animation: live-pulse 1.6s infinite; }
+    @keyframes live-pulse { 70% { box-shadow: 0 0 0 10px rgba(229, 72, 77, 0); } 100% { box-shadow: 0 0 0 0 rgba(229, 72, 77, 0); } }
+    .clock { font: 600 30px/1 "JetBrains Mono", ui-monospace, monospace; letter-spacing: -0.02em; }
+    .clock-label { font-size: 13px; color: var(--text-3); margin-top: 6px; text-align: right; }
+    .phase-note { margin-top: 10px; font-size: 14px; color: var(--text-2); }
+    .phase-note.frozen { color: var(--accent-text); background: var(--accent-bg); display: inline-block; padding: 6px 12px; border-radius: 999px; }
+    .live-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin: 4px 0 16px; }
+    .live-bar .muted { font-size: 13px; }
+
+    .problems { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; margin-bottom: 24px; }
+    @media (max-width: 900px) { .problems { grid-auto-flow: row; grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+    .prob { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 10px 9px; min-width: 0; }
+    .prob-top { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
+    .prob-letter { font: 700 20px/1 Inter, sans-serif; }
+    .prob-count { font: 500 13px "JetBrains Mono", monospace; color: var(--text-3); }
+    .prob-count b { color: var(--ok-text); font-weight: 600; }
+    .prob-first { margin-top: 6px; font-size: 12px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .prob.solved { border-color: color-mix(in srgb, var(--ok-text) 35%, transparent); }
+    .prob.solved .prob-first { color: var(--text-2); }
+
+    .feed { list-style: none; margin: 0 0 56px; padding: 0; border: 1px solid var(--border); border-radius: 14px; overflow: hidden; background: var(--surface); }
+    .sub { display: grid; grid-template-columns: 56px minmax(0, 1fr) minmax(0, 1fr) 210px; gap: 14px; align-items: center; padding: 12px 16px; border-top: 1px solid var(--border); }
+    .sub:first-child { border-top: 0; }
+    .sub-time { font: 500 14px "JetBrains Mono", monospace; color: var(--text-3); }
+    .sub-team { font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+    .sub-team .tag { margin: 0 0 0 6px; vertical-align: 1px; font-weight: 500; }
+    .sub-prob { min-width: 0; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sub-prob b { color: var(--text); font-weight: 700; margin-right: 6px; }
+    .verdict { font-size: 13px; font-weight: 600; padding: 4px 10px; border-radius: 999px; white-space: nowrap; justify-self: end; background: var(--surface-2); color: var(--text-2); }
+    .v-ok { background: var(--ok-bg); color: var(--ok-text); }
+    .v-bad { background: var(--err-bg); color: var(--err); }
+    .v-frozen { background: var(--accent-bg); color: var(--accent-text); }
+    .v-testing { animation: testing 1.2s ease-in-out infinite; }
+    @keyframes testing { 50% { opacity: 0.45; } }
+    .sub.first { background: color-mix(in srgb, #f5b82e 14%, var(--surface)); }
+    .first-tag { display: block; font-size: 12px; font-weight: 600; color: #a86a00; margin-top: 2px; }
+    @media (prefers-color-scheme: dark) { .first-tag { color: #f5c75a; } }
+    .sub.fresh { animation: fresh 2.4s ease-out; }
+    @keyframes fresh { from { background: var(--accent-bg); } }
+    .feed .empty { padding: 48px 16px; }
+    @media (prefers-reduced-motion: reduce) { .live-dot.on, .v-testing, .sub.fresh { animation: none; } }
+
+    @media (max-width: 640px) {
+      .clock { font-size: 24px; }
+      .clock-label { text-align: left; }
+      .problems { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+      .prob { padding: 8px; }
+      .prob-first { display: none; }
+      .sub { grid-template-columns: 44px minmax(0, 1fr) auto; grid-template-areas: "time team verdict" "time prob verdict"; gap: 2px 10px; padding: 11px 12px; }
+      .sub-time { grid-area: time; font-size: 13px; }
+      .sub-team { grid-area: team; }
+      .sub-prob { grid-area: prob; font-size: 14px; }
+      .verdict { grid-area: verdict; font-size: 12px; padding: 4px 8px; }
+    }
+
+    /* Full screen on a projector: bigger type, no site chrome. */
+    body.tv .site-header, body.tv .site-footer { display: none; }
+    body.tv main { max-width: none; padding: 0 3vw; }
+    body.tv .page-head { padding-top: 28px; }
+    body.tv .sub { font-size: 20px; padding: 14px 22px; }
+    body.tv .verdict { font-size: 17px; }
+    body.tv .prob-letter { font-size: 26px; }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="/beimaral26/"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 6h2a2 2 0 0 1 0 4h-2.3"/><path d="M7 6H5a2 2 0 0 0 0 4h2.3"/></svg></span>Beimaral Cup</a>
+      <nav class="nav" aria-label="Main">
+        <a class="nav-hide-sm" href="/beimaral26/#schedule">Schedule</a>
+        <a class="nav-hide-sm" href="/beimaral26/#faq">FAQ</a>
+        <a href="/beimaral26/teams/">Teams</a>
+        <a href="/beimaral26/live/" aria-current="page">Live</a>
+        <a class="nav-cta" href="/beimaral26/register/">Register</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="page-head live-head">
+      <div>
+        <h1 class="live-title"><span class="live-dot" id="dot" aria-hidden="true"></span><span id="title">Live submissions</span></h1>
+        <p id="phase">Every submission from Beimaral Cup 2026, as it happens.</p>
+      </div>
+      <div>
+        <div class="clock" id="clock" aria-live="off">--:--:--</div>
+        <div class="clock-label" id="clock-label"></div>
+      </div>
+    </div>
+
+    <div class="live-bar">
+      <div class="filters" role="group" aria-label="Show teams">
+        <button type="button" data-show="all" aria-pressed="true">All</button>
+        <button type="button" data-show="onsite" aria-pressed="false">Onsite</button>
+        <button type="button" data-show="online" aria-pressed="false">Online</button>
+      </div>
+      <div class="filters">
+        <span class="muted" id="updated" role="status"></span>
+        <button type="button" id="tv" title="Full screen for a projector">Full screen</button>
+      </div>
+    </div>
+
+    <div class="problems" id="problems" aria-label="Problems"></div>
+    <ol class="feed" id="feed" aria-label="Submissions"><li class="empty">Loading…</li></ol>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <span>Beimaral Cup 2026 · Questions? <a href="https://t.me/not1deal" target="_blank" rel="noopener">@not1deal</a></span>
+      <a href="/beimaral26/teams/">All teams</a>
+    </div>
+  </footer>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+    const MAX_ROWS = 200;
+    const LABELS = {
+      OK: "Accepted", WRONG_ANSWER: "Wrong answer", TIME_LIMIT_EXCEEDED: "Time limit", MEMORY_LIMIT_EXCEEDED: "Memory limit",
+      RUNTIME_ERROR: "Runtime error", COMPILATION_ERROR: "Compilation error", IDLENESS_LIMIT_EXCEEDED: "Idleness limit",
+      PRESENTATION_ERROR: "Presentation error", CHALLENGED: "Hacked", SKIPPED: "Skipped", REJECTED: "Rejected",
+    };
+    const ON_TEST = new Set(["WRONG_ANSWER", "TIME_LIMIT_EXCEEDED", "MEMORY_LIMIT_EXCEEDED", "RUNTIME_ERROR", "IDLENESS_LIMIT_EXCEEDED"]);
+
+    let data = null;
+    let show = new URLSearchParams(location.search).get("show");
+    if (!["all", "onsite", "online"].includes(show)) show = "all";
+    const seen = new Set();
+    let firstDraw = true;
+
+    const pad = (n) => String(n).padStart(2, "0");
+    const hms = (sec) => { sec = Math.max(0, Math.floor(sec)); return `${pad(Math.floor(sec / 3600))}:${pad(Math.floor(sec / 60) % 60)}:${pad(sec % 60)}`; };
+    const at = (t) => `${Math.floor(t / 3600)}:${pad(Math.floor(t / 60) % 60)}`;
+
+    function verdict(s) {
+      if (s.v === null) return `<span class="verdict v-frozen" title="Hidden while the standings are frozen">Frozen</span>`;
+      if (s.v === "TESTING") return `<span class="verdict v-testing">Testing…</span>`;
+      const label = (LABELS[s.v] || s.v.toLowerCase().replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase())) +
+        (ON_TEST.has(s.v) && Number.isFinite(s.n) ? ` on test ${s.n + 1}` : "");
+      return `<span class="verdict ${s.v === "OK" ? "v-ok" : s.v === "COMPILATION_ERROR" ? "" : "v-bad"}">${esc(label)}</span>`;
+    }
+
+    function tick() {
+      if (!data || data.state !== "ok") return;
+      const c = data.contest;
+      const now = Date.now();
+      const sinceStart = (now - c.start) / 1000;
+      const dot = $("dot"), phase = $("phase");
+      phase.className = "";
+      if (sinceStart < 0) {
+        dot.className = "live-dot";
+        $("clock").textContent = sinceStart < -86400 ? `${Math.floor(-sinceStart / 86400)}d ${hms(-sinceStart % 86400)}` : hms(-sinceStart);
+        $("clock-label").textContent = "until the start";
+        phase.textContent = `Starts ${new Date(c.start).toLocaleString("en-GB", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })}. Submissions show up here as they come in.`;
+      } else if (sinceStart < c.duration) {
+        dot.className = "live-dot on";
+        $("clock").textContent = hms(c.duration - sinceStart);
+        $("clock-label").textContent = "left";
+        if (sinceStart >= c.freezeAt && !c.revealed) {
+          phase.className = "phase-note frozen";
+          phase.textContent = "Standings are frozen. New verdicts stay hidden until the awards.";
+        } else phase.textContent = "Every submission, as it happens.";
+      } else {
+        dot.className = "live-dot";
+        $("clock").textContent = "00:00:00";
+        $("clock-label").textContent = "contest over";
+        phase.textContent = c.revealed ? "Final verdicts are in. Congratulations to every team!" : "The contest is over. Frozen verdicts are revealed at the awards.";
+      }
+    }
+
+    function draw() {
+      document.querySelectorAll("[data-show]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.show === show)));
+      const feed = $("feed");
+      if (!data || data.state !== "ok") {
+        $("problems").innerHTML = "";
+        feed.innerHTML = `<li class="empty">${data?.state === "waiting" ? "The live feed starts with the contest on Sunday, December 20 at 12:00 (Almaty time)." : "Loading…"}</li>`;
+        return;
+      }
+      const subs = data.subs.filter((s) => show === "all" || s.kind === show);
+
+      // First accepted solution per problem, among the teams being shown.
+      const first = new Map();
+      for (let i = subs.length - 1; i >= 0; i--) {
+        const s = subs[i];
+        if (s.v === "OK" && !first.has(s.p)) first.set(s.p, s);
+      }
+      const solved = new Map(), tried = new Map();
+      for (const s of subs) {
+        (tried.get(s.p) || tried.set(s.p, new Set()).get(s.p)).add(s.team);
+        if (s.v === "OK") (solved.get(s.p) || solved.set(s.p, new Set()).get(s.p)).add(s.team);
+      }
+      $("problems").innerHTML = data.problems.map((p) => {
+        const f = first.get(p.index);
+        const ok = solved.get(p.index)?.size || 0, all = tried.get(p.index)?.size || 0;
+        return `<div class="prob${ok ? " solved" : ""}" title="${esc(p.index)}. ${esc(p.name)}">
+          <div class="prob-top"><span class="prob-letter">${esc(p.index)}</span><span class="prob-count" title="${ok} solved / ${all} tried"><b>${ok}</b>/${all}</span></div>
+          <div class="prob-first">${f ? `🎈 ${esc(f.team)}` : esc(p.name)}</div>
+        </div>`;
+      }).join("");
+
+      if (!subs.length) {
+        const started = Date.now() >= data.contest.start;
+        feed.innerHTML = `<li class="empty">${started ? "No submissions yet." : "No submissions yet. The contest starts on Sunday, December 20 at 12:00."}</li>`;
+      } else {
+        const names = new Map(data.problems.map((p) => [p.index, p.name]));
+        feed.innerHTML = subs.slice(0, MAX_ROWS).map((s) => {
+          const isFirst = first.get(s.p)?.id === s.id;
+          const fresh = !firstDraw && !seen.has(`${s.id}:${s.v}`);
+          const kind = s.kind === "onsite" ? `<span class="tag tag-onsite">Onsite</span>` : s.kind === "online" ? `<span class="tag">Online</span>` : "";
+          return `<li class="sub${isFirst ? " first" : ""}${fresh ? " fresh" : ""}">
+            <span class="sub-time">${at(s.t)}</span>
+            <span class="sub-team">${esc(s.team)}${kind}${isFirst ? `<span class="first-tag">🎈 First to solve ${esc(s.p)}</span>` : ""}</span>
+            <span class="sub-prob"><b>${esc(s.p)}</b>${esc(names.get(s.p) || "")}</span>
+            ${verdict(s)}
+          </li>`;
+        }).join("");
+      }
+      data.subs.forEach((s) => seen.add(`${s.id}:${s.v}`));
+      firstDraw = false;
+      tick();
+    }
+
+    async function load() {
+      try {
+        const res = await fetch("/api/beimaral26/live", { cache: "no-store" });
+        if (!res.ok) throw new Error();
+        data = await res.json();
+        const when = data.updatedAt ? new Date(data.updatedAt).toLocaleTimeString("en-GB") : "";
+        $("updated").textContent = data.state !== "ok" ? "" : data.stale ? `Codeforces is slow · last update ${when}` : when ? `Updated ${when}` : "";
+      } catch {
+        $("updated").textContent = "Reconnecting…";
+      }
+      draw();
+    }
+
+    document.querySelectorAll("[data-show]").forEach((b) => b.addEventListener("click", () => {
+      show = b.dataset.show;
+      const u = new URL(location.href);
+      if (show === "all") u.searchParams.delete("show"); else u.searchParams.set("show", show);
+      history.replaceState(null, "", u);
+      draw();
+    }));
+
+    $("tv").addEventListener("click", () => {
+      const on = !document.body.classList.contains("tv");
+      document.body.classList.toggle("tv", on);
+      if (on) document.documentElement.requestFullscreen?.().catch(() => {});
+      else if (document.fullscreenElement) document.exitFullscreen();
+    });
+    document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement) document.body.classList.remove("tv"); });
+
+    load();
+    setInterval(() => { if (!document.hidden) load(); }, 8000);
+    setInterval(tick, 1000);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
+  </script>
+</body>
+</html>
