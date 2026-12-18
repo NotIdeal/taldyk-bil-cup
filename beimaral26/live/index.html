@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Live · Beimaral Cup 2026</title>
-  <meta name="description" content="Live submissions from Beimaral Cup 2026: who submitted which problem, as it happens.">
+  <meta name="description" content="Live standings and submissions from Beimaral Cup 2026.">
   <link rel="stylesheet" href="/beimaral26/assets/style.css">
   <style>
     .live-head { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: flex-end; justify-content: space-between; }
@@ -19,16 +19,32 @@
     .live-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin: 4px 0 16px; }
     .live-bar .muted { font-size: 13px; }
 
-    .problems { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; margin-bottom: 24px; }
-    @media (max-width: 900px) { .problems { grid-auto-flow: row; grid-template-columns: repeat(6, minmax(0, 1fr)); } }
-    .prob { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 10px 9px; min-width: 0; }
-    .prob-top { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
-    .prob-letter { font: 700 20px/1 Inter, sans-serif; }
-    .prob-count { font: 500 13px "JetBrains Mono", monospace; color: var(--text-3); }
-    .prob-count b { color: var(--ok-text); font-weight: 600; }
-    .prob-first { margin-top: 6px; font-size: 12px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .prob.solved { border-color: color-mix(in srgb, var(--ok-text) 35%, transparent); }
-    .prob.solved .prob-first { color: var(--text-2); }
+    .section-title { font-size: 20px; margin: 0 0 10px; display: flex; align-items: baseline; gap: 10px; }
+    .section-title small { font-size: 13px; font-weight: 400; color: var(--text-3); }
+    .board-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); margin-bottom: 32px; }
+    .board { width: 100%; border-collapse: collapse; font-size: 15px; }
+    .board th, .board td { padding: 7px 5px; text-align: center; border-top: 1px solid var(--border); border-bottom: 0; white-space: nowrap; vertical-align: middle; }
+    .board thead th { border-top: 0; font-weight: 600; background: var(--surface-2); vertical-align: bottom; }
+    .board th.p { min-width: 52px; }
+    .board th.p span { display: block; font: 500 11px "JetBrains Mono", monospace; color: var(--text-3); margin-top: 2px; }
+    .board th.p span b { color: var(--ok-text); font-weight: 600; }
+    .board .rank { width: 42px; font: 600 14px "JetBrains Mono", monospace; color: var(--text-2); }
+    .board .team { text-align: left; min-width: 170px; max-width: 280px; white-space: normal; padding-left: 12px; position: sticky; left: 0; background: var(--surface); }
+    .board thead .team { background: var(--surface-2); }
+    .board .team b { font-weight: 600; }
+    .board .team .tag { margin: 0 0 0 6px; vertical-align: 1px; }
+    .board .solved-n { font-weight: 700; font-size: 17px; width: 50px; }
+    .board .pen { font: 500 13px "JetBrains Mono", monospace; color: var(--text-3); width: 58px; }
+    .board td.cell { font: 600 14px/1.15 "JetBrains Mono", monospace; padding: 5px 3px; }
+    .board td.cell small { display: block; font-size: 11px; font-weight: 500; opacity: 0.8; }
+    .board td.ok { background: var(--ok-bg); color: var(--ok-text); }
+    .board td.first { background: color-mix(in srgb, var(--ok-text) 30%, var(--ok-bg)); }
+    .board td.bad { background: var(--err-bg); color: var(--err); }
+    .board td.pend { background: var(--accent-bg); color: var(--accent-text); }
+    .board tr.r1 .rank { color: #b8860b; } .board tr.r2 .rank { color: #8a8f98; } .board tr.r3 .rank { color: #b0703a; }
+    .board tr.moved td { animation: fresh 2.4s ease-out; }
+    .board td.empty { padding: 32px 16px; }
+    .feed { max-height: 560px; overflow-y: auto; }
 
     .feed { list-style: none; margin: 0 0 56px; padding: 0; border: 1px solid var(--border); border-radius: 14px; overflow: hidden; background: var(--surface); }
     .sub { display: grid; grid-template-columns: 56px minmax(0, 1fr) minmax(0, 1fr) 210px; gap: 14px; align-items: center; padding: 12px 16px; border-top: 1px solid var(--border); }
@@ -55,9 +71,18 @@
     @media (max-width: 640px) {
       .clock { font-size: 24px; }
       .clock-label { text-align: left; }
-      .problems { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-      .prob { padding: 8px; }
-      .prob-first { display: none; }
+      /* The site turns tables into cards on phones; the standings stay a real table that scrolls sideways. */
+      .board { display: table; font-size: 14px; }
+      .board thead { display: table-header-group; }
+      .board tbody { display: table-row-group; }
+      .board tr { display: table-row; padding: 0; position: static; border: 0; }
+      .board th, .board td, .board td:last-child { display: table-cell; padding: 6px 4px; border-top: 1px solid var(--border); }
+      .board td.team { font-size: 14px; padding: 6px 6px 6px 8px; }
+      .board td:nth-child(4) { color: var(--text-3); font-size: 12px; }
+      .board td.empty { padding: 32px 16px; }
+      .board .team { min-width: 130px; max-width: 160px; padding-left: 8px; }
+      .board .team .tag { display: none; }
+      .board th.p { min-width: 44px; }
       .sub { grid-template-columns: 44px minmax(0, 1fr) auto; grid-template-areas: "time team verdict" "time prob verdict"; gap: 2px 10px; padding: 11px 12px; }
       .sub-time { grid-area: time; font-size: 13px; }
       .sub-team { grid-area: team; }
@@ -71,7 +96,9 @@
     body.tv .page-head { padding-top: 28px; }
     body.tv .sub { font-size: 20px; padding: 14px 22px; }
     body.tv .verdict { font-size: 17px; }
-    body.tv .prob-letter { font-size: 26px; }
+    body.tv .board { font-size: 19px; }
+    body.tv .board td.cell { font-size: 17px; }
+    body.tv .feed { max-height: 420px; }
   </style>
 </head>
 <body>
@@ -91,7 +118,7 @@
   <main class="wrap">
     <div class="page-head live-head">
       <div>
-        <h1 class="live-title"><span class="live-dot" id="dot" aria-hidden="true"></span><span id="title">Live submissions</span></h1>
+        <h1 class="live-title"><span class="live-dot" id="dot" aria-hidden="true"></span><span id="title">Live</span></h1>
         <p id="phase">Every submission from Beimaral Cup 2026, as it happens.</p>
       </div>
       <div>
@@ -112,7 +139,15 @@
       </div>
     </div>
 
-    <div class="problems" id="problems" aria-label="Problems"></div>
+    <h2 class="section-title">Standings <small id="board-note"></small></h2>
+    <div class="board-wrap">
+      <table class="board">
+        <thead id="board-head"></thead>
+        <tbody id="board-body"><tr><td class="empty">Loading…</td></tr></tbody>
+      </table>
+    </div>
+
+    <h2 class="section-title">Submissions <small>newest first</small></h2>
     <ol class="feed" id="feed" aria-label="Submissions"><li class="empty">Loading…</li></ol>
   </main>
 
@@ -171,7 +206,7 @@
         if (sinceStart >= c.freezeAt && !c.revealed) {
           phase.className = "phase-note frozen";
           phase.textContent = "Standings are frozen. New verdicts stay hidden until the awards.";
-        } else phase.textContent = "Every submission, as it happens.";
+        } else phase.textContent = "Standings and every submission, as they happen.";
       } else {
         dot.className = "live-dot";
         $("clock").textContent = "00:00:00";
@@ -184,7 +219,8 @@
       document.querySelectorAll("[data-show]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.show === show)));
       const feed = $("feed");
       if (!data || data.state !== "ok") {
-        $("problems").innerHTML = "";
+        $("board-head").innerHTML = "";
+        $("board-body").innerHTML = `<tr><td class="empty">${data?.state === "waiting" ? "Standings appear when the contest starts." : "Loading…"}</td></tr>`;
         feed.innerHTML = `<li class="empty">${data?.state === "waiting" ? "The live feed starts with the contest on Sunday, December 20 at 12:00 (Almaty time)." : "Loading…"}</li>`;
         return;
       }
@@ -196,19 +232,7 @@
         const s = subs[i];
         if (s.v === "OK" && !first.has(s.p)) first.set(s.p, s);
       }
-      const solved = new Map(), tried = new Map();
-      for (const s of subs) {
-        (tried.get(s.p) || tried.set(s.p, new Set()).get(s.p)).add(s.team);
-        if (s.v === "OK") (solved.get(s.p) || solved.set(s.p, new Set()).get(s.p)).add(s.team);
-      }
-      $("problems").innerHTML = data.problems.map((p) => {
-        const f = first.get(p.index);
-        const ok = solved.get(p.index)?.size || 0, all = tried.get(p.index)?.size || 0;
-        return `<div class="prob${ok ? " solved" : ""}" title="${esc(p.index)}. ${esc(p.name)}">
-          <div class="prob-top"><span class="prob-letter">${esc(p.index)}</span><span class="prob-count" title="${ok} solved / ${all} tried"><b>${ok}</b>/${all}</span></div>
-          <div class="prob-first">${f ? `🎈 ${esc(f.team)}` : esc(p.name)}</div>
-        </div>`;
-      }).join("");
+      drawBoard(subs, first);
 
       if (!subs.length) {
         const started = Date.now() >= data.contest.start;
@@ -230,6 +254,62 @@
       data.subs.forEach((s) => seen.add(`${s.id}:${s.v}`));
       firstDraw = false;
       tick();
+    }
+
+    // ICPC rules: more problems solved ranks higher; ties go to the smaller penalty, which is the
+    // minute of each accepted solution plus 20 minutes per earlier rejected try. Compilation
+    // errors cost nothing. Frozen and still-testing tries show as "?" and don't count yet.
+    let lastRanks = new Map();
+    function drawBoard(subs, first) {
+      const rows = new Map();
+      const row = (team, kind) => rows.get(team) || rows.set(team, { team, kind, solved: 0, pen: 0, cells: {} }).get(team);
+      for (const t of data.teams || []) if (show === "all" || t.kind === show) row(t.team, t.kind);
+      for (let i = subs.length - 1; i >= 0; i--) {
+        const s = subs[i];
+        const r = row(s.team, s.kind);
+        const c = r.cells[s.p] || (r.cells[s.p] = { tries: 0, pending: 0 });
+        if (c.ok) continue;
+        if (s.v === null || s.v === "TESTING") c.pending++;
+        else if (s.v === "OK") { c.ok = true; c.t = s.t; r.solved++; r.pen += Math.floor(s.t / 60) + 20 * c.tries; }
+        else if (s.v !== "COMPILATION_ERROR") c.tries++;
+      }
+      const list = [...rows.values()].sort((a, b) => b.solved - a.solved || a.pen - b.pen || a.team.localeCompare(b.team));
+      let rank = 0;
+      list.forEach((r, i) => { if (!i || r.solved !== list[i - 1].solved || r.pen !== list[i - 1].pen) rank = i + 1; r.rank = rank; });
+
+      const solvedBy = {}, triedBy = {};
+      for (const r of list) for (const [p, c] of Object.entries(r.cells)) {
+        if (c.ok || c.tries || c.pending) triedBy[p] = (triedBy[p] || 0) + 1;
+        if (c.ok) solvedBy[p] = (solvedBy[p] || 0) + 1;
+      }
+      $("board-head").innerHTML = `<tr><th class="rank">#</th><th class="team">Team</th><th class="solved-n" title="Problems solved">=</th><th class="pen">Penalty</th>${
+        data.problems.map((p) => `<th class="p" title="${esc(p.index)}. ${esc(p.name)}">${esc(p.index)}<span title="solved / tried"><b>${solvedBy[p.index] || 0}</b>/${triedBy[p.index] || 0}</span></th>`).join("")}</tr>`;
+
+      if (!list.length) {
+        $("board-body").innerHTML = `<tr><td class="empty" colspan="${4 + data.problems.length}">No teams yet.</td></tr>`;
+        return;
+      }
+      const ranks = new Map();
+      $("board-body").innerHTML = list.map((r) => {
+        ranks.set(r.team, r.rank);
+        const moved = !firstDraw && lastRanks.has(r.team) && lastRanks.get(r.team) > r.rank;
+        const kind = r.kind === "onsite" ? `<span class="tag tag-onsite">Onsite</span>` : r.kind === "online" ? `<span class="tag">Online</span>` : "";
+        const cells = data.problems.map((p) => {
+          const c = r.cells[p.index];
+          if (!c) return `<td class="cell"></td>`;
+          if (c.ok) {
+            const isFirst = first.get(p.index)?.team === r.team;
+            return `<td class="cell ok${isFirst ? " first" : ""}" title="${isFirst ? "First to solve" : "Solved"}">+${c.tries || ""}<small>${at(c.t)}</small></td>`;
+          }
+          if (c.pending) return `<td class="cell pend" title="${c.tries + c.pending} tries, result hidden">${c.tries ? "−" + c.tries + " " : ""}?</td>`;
+          if (!c.tries) return `<td class="cell"></td>`; // only compilation errors, which cost nothing
+          return `<td class="cell bad">−${c.tries}</td>`;
+        }).join("");
+        return `<tr class="r${r.rank}${moved ? " moved" : ""}"><td class="rank">${r.rank}</td><td class="team"><b>${esc(r.team)}</b>${kind}</td><td class="solved-n">${r.solved}</td><td class="pen">${r.pen}</td>${cells}</tr>`;
+      }).join("");
+      lastRanks = ranks;
+      const frozen = Date.now() - data.contest.start >= data.contest.freezeAt * 1000 && !data.contest.revealed;
+      $("board-note").textContent = frozen ? `frozen at ${at(data.contest.freezeAt)} · ? = result hidden` : "";
     }
 
     async function load() {

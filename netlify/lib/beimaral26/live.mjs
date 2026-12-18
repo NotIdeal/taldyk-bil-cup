@@ -193,10 +193,17 @@ export async function livePayload(env, store, loadTeams) {
   problems.sort((a, b) => a.index.localeCompare(b.index, "en", { numeric: true }));
   subs.sort((a, b) => b.t - a.t || b.id - a.id);
 
+  // Every team with a contest login is on the standings, even before its first submission.
+  const listed = [...new Set(Object.values(config.handles || {}))]
+    .map((id) => teams.get(id))
+    .filter(Boolean)
+    .map((t) => ({ team: t.name, kind: t.onsite ? "onsite" : "online" }));
+
   return {
     state: "ok",
     contest: { name: info.name, start: info.start, duration: info.duration, freezeAt, revealed: !hide },
     problems,
+    teams: listed,
     subs,
     updatedAt: status.okAt || null,
     stale: status.error ? true : undefined,
