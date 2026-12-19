@@ -333,15 +333,23 @@
     $("live-check-btn").addEventListener("click", liveCheck);
 
     // ---- Message captains ----
-    const DRAFT = "b26_admin_msg_v4";
+    const DRAFT = "b26_admin_msg_v5";
     const DEFAULT_MSG = `Beimaral Cup 2026 · {team}
 
-📄 Here are the contest rules. Please read them before Sunday: they cover the contest format, what's allowed and how scoring works.
+📄 The onsite rules are attached. Please read them before Sunday.
 
-See you on Sunday, December 20, at 12:00!
+Most important: prepare your laptop at home.
+• Install OBS Studio (obsproject.com). Record your whole screen, webcam and microphone for the entire contest.
+• Set the recording format to MKV and keep at least 20 GB free.
+• Make a 5-minute test recording and check it plays back.
+• Bring your charger.
+
+A missing or incomplete recording may lead to disqualification. AI tools of any kind are not allowed.
+
+See you on Sunday, December 20! Check-in opens at 10:30, the contest starts at 12:00.
 Questions: @not1deal`;
     const DEFAULT_PHOTO = "";
-    const DEFAULT_FILE = "https://mezuncup.kz/beimaral26/assets/announce/Beimaral-Cup-2026-Rules.pdf";
+    const DEFAULT_FILE = "https://mezuncup.kz/beimaral26/assets/announce/Beimaral-Cup-2026-Onsite-Rules.pdf";
     const msgText = $("msg-text");
     try { msgText.value = sessionStorage.getItem(DRAFT) || DEFAULT_MSG; } catch { msgText.value = DEFAULT_MSG; }
     msgText.addEventListener("input", () => { try { sessionStorage.setItem(DRAFT, msgText.value); } catch {} });
