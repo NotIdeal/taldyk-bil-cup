@@ -264,6 +264,22 @@ export async function handle(req, env) {
         return json(200, { teams }, { "netlify-cdn-cache-control": "public, s-maxage=20, stale-while-revalidate=60" });
       }
 
+      // Organizers can move a team between onsite and online after registration closes.
+      case "PATCH /admin/team": {
+        if (!checkBearer(req, env.ADMIN_TOKEN)) return fail(401, "Wrong admin token.");
+        const body = await req.json().catch(() => null);
+        if (typeof body?.onsite !== "boolean") return fail(400, "Choose onsite or online.");
+        const keys = await store.list("teams/");
+        for (const key of keys) {
+          const team = await store.get(key);
+          if (team?.id !== body.teamId) continue;
+          const saved = { ...team, onsite: body.onsite, updatedAt: new Date().toISOString() };
+          await store.set(key, saved);
+          return json(200, { team: saved });
+        }
+        return fail(404, "Team not found.");
+      }
+
       case "GET /admin/teams": {
         if (!checkBearer(req, env.ADMIN_TOKEN)) return fail(401, "Wrong admin token.");
         return json(200, { teams: await allTeams(store) });

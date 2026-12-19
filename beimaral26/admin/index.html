@@ -32,6 +32,8 @@
     .msg-log .ok { color: var(--ok-text); }
     .msg-log .err { color: var(--err); }
     .msg-log .sum { font-weight: 600; margin-top: 6px; color: var(--text); }
+    .link-btn { display: block; margin-top: 6px; padding: 0; border: 0; background: none; color: var(--accent); font: 500 13px Inter, sans-serif; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+    .link-btn[disabled] { opacity: 0.5; cursor: progress; }
     .live-check { margin-top: 12px; font-size: 14px; display: grid; gap: 4px; }
     .live-check .ok { color: var(--ok-text); }
     .live-check .err { color: var(--err); }
@@ -227,7 +229,7 @@
           <td class="members-cell">${t.members.map((m) => esc(m.fullName)).join(", ")}</td>
           <td class="wrap-cell">${esc(t.organization)}</td>
           <td class="tg">${tg}</td>
-          <td><span class="tag${t.onsite ? " tag-onsite" : ""}">${t.onsite ? "Onsite" : "Online"}</span>${t.women ? `<span class="tag tag-accent">Women</span>` : ""}</td>
+          <td><span class="tag${t.onsite ? " tag-onsite" : ""}">${t.onsite ? "Onsite" : "Online"}</span>${t.women ? `<span class="tag tag-accent">Women</span>` : ""}<button type="button" class="link-btn" data-move="${esc(t.id)}">Make ${t.onsite ? "online" : "onsite"}</button></td>
           <td class="when">${esc(fmtDate(t.createdAt))}</td>
         </tr>`;
       }).join("");
@@ -260,6 +262,24 @@
       open(key);
     });
     $("search").addEventListener("input", draw);
+    $("rows").addEventListener("click", async (e) => {
+      const btn = e.target.closest("[data-move]");
+      if (!btn) return;
+      const t = teams.find((x) => x.id === btn.dataset.move);
+      if (!t) return;
+      const to = t.onsite ? "online" : "onsite";
+      if (!confirm(`Move "${t.name}" to ${to}?`)) return;
+      btn.disabled = true;
+      const res = await fetch("/api/beimaral26/admin/team", {
+        method: "PATCH",
+        headers: { authorization: "Bearer " + store.get(), "content-type": "application/json" },
+        body: JSON.stringify({ teamId: t.id, onsite: !t.onsite }),
+      }).catch(() => null);
+      const data = await res?.json().catch(() => ({}));
+      if (!res?.ok) { btn.disabled = false; alert(data?.error || "Couldn't save. Try again."); return; }
+      Object.assign(t, data.team);
+      draw();
+    });
     $("download").addEventListener("click", downloadCsv);
     $("refresh").addEventListener("click", () => { const k = store.get(); if (k) open(k); });
     $("signout").addEventListener("click", () => {
