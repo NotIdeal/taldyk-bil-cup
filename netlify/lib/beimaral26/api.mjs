@@ -314,9 +314,31 @@ export async function handle(req, env) {
         if (file && !/^https:\/\/\S+$/.test(file)) return fail(400, "The file link must start with https://.");
         const team = (await allTeams(store)).find((t) => t.id === body?.teamId);
         if (!team) return fail(404, "Team not found.");
-        const personal = escapeHtml(text).replaceAll("{team}", `<b>${escapeHtml(team.name)}</b>`);
+        // Contest logins: the sender states which captain and team it expects, so a row from the
+        // spreadsheet can never reach someone else even if the team id in it is wrong.
+        if (body?.expectChatId != null && String(body.expectChatId) !== String(team.ownerId)) {
+          return fail(409, "Stopped: the captain's Telegram id in your file doesn't match this team on the site.");
+        }
+        if (typeof body?.expectName === "string" && body.expectName !== team.name) {
+          return fail(409, "Stopped: the team name in your file doesn't match the site.");
+        }
+        const vars = {};
+        for (const k of ["login", "password", "url"]) {
+          const v = body?.vars?.[k];
+          if (v === undefined) continue;
+          if (typeof v !== "string" || !v.trim() || v.length > 300) return fail(400, `The ${k} is empty or too long.`);
+          vars[k] = v.trim();
+        }
+        if (vars.url && !/^https:\/\/\S+$/.test(vars.url)) return fail(400, "The contest link must start with https://.");
+        let personal = escapeHtml(text).replaceAll("{team}", `<b>${escapeHtml(team.name)}</b>`);
+        let visibleText = text.replaceAll("{team}", team.name);
+        for (const [k, v] of Object.entries(vars)) {
+          // Login and password in <code> so the captain can copy them with one tap.
+          personal = personal.replaceAll(`{${k}}`, k === "url" ? escapeHtml(v) : `<code>${escapeHtml(v)}</code>`);
+          visibleText = visibleText.replaceAll(`{${k}}`, v);
+        }
         // A photo caption holds at most 1,024 characters; a longer text goes as a second message.
-        const visibleLength = text.replaceAll("{team}", team.name).length;
+        const visibleLength = visibleText.length;
         try {
           const fits = visibleLength <= 1024;
           const caption = fits ? personal : "";

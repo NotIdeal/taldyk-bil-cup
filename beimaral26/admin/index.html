@@ -39,6 +39,11 @@
     .live-check .err { color: var(--err); }
     .live-switch { display: flex; gap: 10px; align-items: center; font-size: 15px; }
     .live-switch input { width: 18px; height: 18px; accent-color: var(--accent); }
+    .creds-check { font-size: 14px; display: grid; gap: 4px; margin-bottom: 14px; }
+    .creds-check .ok { color: var(--ok-text); }
+    .creds-check .err { color: var(--err); }
+    .creds-check .sum { font-weight: 600; color: var(--text); }
+    .creds-check pre { margin: 6px 0 0; padding: 12px 14px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--bg); white-space: pre-wrap; font: 400 13px/1.55 "JetBrains Mono", monospace; }
   </style>
 </head>
 <body>
@@ -97,6 +102,32 @@
         <div class="live-check" id="live-check" role="status"></div>
       </section>
 
+      <section class="panel msg" id="creds">
+        <h2>Send contest logins</h2>
+        <p class="muted">Pick the CSV with <code>login</code>, <code>password</code> and <code>contest_url</code> columns. It stays in this browser tab and is never saved. Every row is checked against the site: team id, team name and the captain's Telegram id must all match, and the link must fit the team's format. Rows that don't pass are never sent.</p>
+        <div class="field">
+          <label for="creds-file">CSV file</label>
+          <input type="file" id="creds-file" accept=".csv,text/csv">
+        </div>
+        <div class="field">
+          <label for="creds-text">Message <span class="hint">· {team}, {login}, {password}, {url} are filled in for each team. Login and password come as tap-to-copy</span></label>
+          <textarea id="creds-text" spellcheck="true" style="min-height:200px"></textarea>
+        </div>
+        <div class="creds-check" id="creds-check" role="status"></div>
+        <div class="field" id="creds-actions" hidden>
+          <label for="creds-test-team">1. Send a test to one team first <span class="hint">· your own team is picked by default</span></label>
+          <div class="msg-row">
+            <select id="creds-test-team"></select>
+            <button class="btn" type="button" id="creds-test">Send test</button>
+          </div>
+          <label for="creds-send" style="margin-top:16px;display:block">2. Send to every team that passed the check</label>
+          <div class="msg-row">
+            <button class="btn btn-primary" type="button" id="creds-send">Send</button>
+          </div>
+        </div>
+        <div class="msg-log" id="creds-log" role="status"></div>
+      </section>
+
       <section class="panel msg" id="msg">
         <h2>Message captains</h2>
         <p class="muted">The bot sends this to each team captain on Telegram. Write {team} to insert the team's name.</p>
@@ -148,7 +179,7 @@
           <tbody id="rows"></tbody>
         </table>
       </div>
-      <p class="muted" style="margin:-40px 0 56px">The CSV has empty <code>login</code> and <code>password</code> columns. Fill them in and send with <code>scripts/beimaral26-credentials.mjs send</code>.</p>
+      <p class="muted" style="margin:-40px 0 56px">The CSV has empty <code>login</code> and <code>password</code> columns. Fill them in, add <code>contest_url</code>, and send them with Send contest logins above.</p>
     </div>
   </main>
 
@@ -208,6 +239,7 @@
 
     function draw() {
       updateMessageUi();
+      if (typeof credRaw !== "undefined" && credRaw.length) { credRows = checkCreds(credRaw); showCreds(); }
       $("s-total").textContent = teams.length;
       $("s-onsite").textContent = teams.filter((t) => t.onsite).length;
       $("s-online").textContent = teams.filter((t) => !t.onsite).length;
@@ -289,6 +321,9 @@
     $("signout").addEventListener("click", () => {
       store.clear();
       teams = [];
+      credRaw = []; credRows = []; credSent.clear();
+      $("creds-file").value = "";
+      showCreds();
       $("key").value = "";
       $("panel").hidden = true;
       $("login").hidden = false;
@@ -443,6 +478,198 @@ Questions: @not1deal`;
       }
       $("msg-send").disabled = $("msg-test").disabled = false;
       logLine("sum", `Sent ${sent} of ${list.length}.` + (failed.length ? ` ${failed.length} failed: message them yourself using the @username in the table.` : ""));
+    });
+
+    // ---- Contest logins ----
+    // The CSV only lives in memory here. Each row must agree with the site on team id, name and
+    // captain chat id; the server checks the same again before the bot sends anything.
+    const CREDS_DRAFT = "b26_admin_creds_v1";
+    const CREDS_MSG = `Beimaral Cup 2026 · {team}
+
+Your contest account. One account for the whole team, don't share it with anyone.
+
+Contest: {url}
+Login: {login}
+Password: {password}
+
+The contest starts today at 12:00 (Almaty time) and lasts 4 hours. Log in a few minutes before the start and make sure it works.
+Questions: @not1deal`;
+    const credsText = $("creds-text");
+    try { credsText.value = sessionStorage.getItem(CREDS_DRAFT) || CREDS_MSG; } catch { credsText.value = CREDS_MSG; }
+    credsText.addEventListener("input", () => { try { sessionStorage.setItem(CREDS_DRAFT, credsText.value); } catch {} showCreds(); });
+    let credRaw = [];            // parsed CSV rows
+    let credRows = [];           // [{ r: csv row, team, problems: [] }]
+    const credSent = new Set();  // team ids sent in this tab
+
+    function parseCsv(text) {
+      const rows = [];
+      let row = [], cell = "", quoted = false;
+      text = text.replace(/^\uFEFF/, "");
+      const sep = text.split(/\r?\n/, 1)[0].includes(",") ? "," : ";";
+      for (let i = 0; i < text.length; i++) {
+        const c = text[i];
+        if (quoted) {
+          if (c === '"' && text[i + 1] === '"') { cell += '"'; i++; }
+          else if (c === '"') quoted = false;
+          else cell += c;
+        } else if (c === '"') quoted = true;
+        else if (c === sep) { row.push(cell); cell = ""; }
+        else if (c === "\n" || c === "\r") {
+          if (c === "\r" && text[i + 1] === "\n") i++;
+          row.push(cell); rows.push(row); row = []; cell = "";
+        } else cell += c;
+      }
+      if (cell || row.length) { row.push(cell); rows.push(row); }
+      const [head = [], ...body] = rows.filter((r) => r.some((x) => x.trim()));
+      return body.map((r) => Object.fromEntries(head.map((h, i) => [h.trim().toLowerCase(), (r[i] ?? "").trim()])));
+    }
+
+    function checkCreds(rows) {
+      const byId = new Map(teams.map((t) => [t.id, t]));
+      const count = (key) => rows.reduce((m, r) => m.set(r[key], (m.get(r[key]) || 0) + 1), new Map());
+      const dup = { team_id: count("team_id"), login: count("login"), password: count("password"), captain_chat_id: count("captain_chat_id") };
+      // Each format has one contest link: the one most of its rows use.
+      const linkFor = {};
+      for (const kind of ["onsite", "online"]) {
+        const m = new Map();
+        for (const r of rows) if (r.onsite === kind && r.contest_url) m.set(r.contest_url, (m.get(r.contest_url) || 0) + 1);
+        linkFor[kind] = [...m].sort((a, b) => b[1] - a[1])[0]?.[0] || "";
+      }
+      return rows.map((r) => {
+        const problems = [];
+        const team = byId.get(r.team_id);
+        if (!team) problems.push("no team with this id on the site");
+        else {
+          if (team.name !== r.team) problems.push(`name on the site is "${team.name}"`);
+          if (String(team.ownerId) !== r.captain_chat_id) problems.push("captain's Telegram id differs from the site");
+          const kind = team.onsite ? "onsite" : "online";
+          if (r.onsite !== kind) problems.push(`the file says ${r.onsite || "nothing"}, but the team is ${kind} on the site, so the login and link may be for the wrong contest`);
+        }
+        if (!r.login) problems.push("no login");
+        if (!r.password) problems.push("no password");
+        if (!/^https:\/\/\S+$/.test(r.contest_url || "")) problems.push("contest link missing or not https://");
+        else if (r.onsite in linkFor && r.contest_url !== linkFor[r.onsite]) problems.push(`link differs from the other ${r.onsite} teams`);
+        if (linkFor.onsite && linkFor.onsite === linkFor.online) problems.push("onsite and online teams have the same link");
+        for (const k of Object.keys(dup)) if (r[k] && dup[k].get(r[k]) > 1) problems.push(`same ${k.replace("captain_chat_id", "captain").replace("team_id", "team id")} as another row`);
+        return { r, team, problems };
+      });
+    }
+
+    const credsReady = () => credRows.filter((x) => !x.problems.length);
+    function credsMessage(x) {
+      return credsText.value.trim()
+        .replaceAll("{team}", x.team.name).replaceAll("{login}", x.r.login)
+        .replaceAll("{password}", x.r.password).replaceAll("{url}", x.r.contest_url);
+    }
+
+    function showCreds() {
+      const box = $("creds-check");
+      if (!credRows.length) { box.innerHTML = ""; $("creds-actions").hidden = true; return; }
+      const ready = credsReady();
+      const bad = credRows.filter((x) => x.problems.length);
+      const inFile = new Set(credRows.map((x) => x.r.team_id));
+      const missing = teams.filter((t) => !inFile.has(t.id));
+      const lines = [`<div class="sum">${credRows.length} rows in the file · ${ready.length} passed the check</div>`];
+      for (const x of bad) lines.push(`<div class="err">✗ ${esc(x.r.team || "(no name)")} · ${esc(x.r.login || "no login")}: ${esc(x.problems.join("; "))}. Won't be sent.</div>`);
+      for (const t of missing) lines.push(`<div class="err">✗ ${esc(t.name)} is on the site but not in the file. Won't get a login.</div>`);
+      if (!bad.length && !missing.length) lines.push(`<div class="ok">✓ Every team on the site has exactly one row, and every row matches the site.</div>`);
+      const onsite = ready.filter((x) => x.team.onsite), online = ready.filter((x) => !x.team.onsite);
+      if (onsite.length) lines.push(`<div class="ok">✓ ${onsite.length} onsite teams → ${esc(onsite[0].r.contest_url)}</div>`);
+      if (online.length) lines.push(`<div class="ok">✓ ${online.length} online teams → ${esc(online[0].r.contest_url)}</div>`);
+      const sel = $("creds-test-team");
+      const keep = sel.value;
+      sel.innerHTML = ready.map((x) => `<option value="${esc(x.r.team_id)}">${esc(x.team.name)} · ${esc(x.r.login)}${credSent.has(x.r.team_id) ? " · sent" : ""}</option>`).join("");
+      const mine = ready.find((x) => x.team.name === "Beimaral");
+      if (keep && ready.some((x) => x.r.team_id === keep)) sel.value = keep;
+      else if (mine) sel.value = mine.r.team_id;
+      const pick = ready.find((x) => x.r.team_id === sel.value);
+      if (pick) lines.push(`<div>Preview for ${esc(pick.team.name)}:<pre>${esc(credsMessage(pick))}</pre></div>`);
+      box.innerHTML = lines.join("");
+      $("creds-actions").hidden = !ready.length;
+      const left = ready.filter((x) => !credSent.has(x.r.team_id)).length;
+      $("creds-send").textContent = credSent.size ? `Send to the ${left} teams not sent yet` : `Send to ${left} teams`;
+      $("creds-send").disabled = !left;
+    }
+
+    $("creds-file").addEventListener("change", async (e) => {
+      const f = e.target.files[0];
+      $("creds-log").innerHTML = "";
+      credSent.clear();
+      credRaw = [];
+      credRows = [];
+      if (f) {
+        const rows = parseCsv(await f.text());
+        if (rows.length && !("login" in rows[0] && "password" in rows[0] && "team_id" in rows[0])) {
+          $("creds-check").innerHTML = `<div class="err">✗ This file has no team_id, login or password column.</div>`;
+          $("creds-actions").hidden = true;
+          return;
+        }
+        credRaw = rows;
+        credRows = checkCreds(rows);
+      }
+      showCreds();
+    });
+    $("creds-test-team").addEventListener("change", showCreds);
+
+    async function sendCred(x) {
+      const res = await fetch("/api/beimaral26/admin/message", {
+        method: "POST",
+        headers: { "content-type": "application/json", authorization: "Bearer " + store.get() },
+        body: JSON.stringify({
+          teamId: x.r.team_id, expectName: x.r.team, expectChatId: x.r.captain_chat_id,
+          text: credsText.value.trim(), vars: { login: x.r.login, password: x.r.password, url: x.r.contest_url },
+        }),
+      }).catch(() => null);
+      if (!res) return "Couldn't reach the server.";
+      if (res.ok) return null;
+      const data = await res.json().catch(() => ({}));
+      return data.error || `HTTP ${res.status}`;
+    }
+    function credsLog(cls, text) {
+      const p = document.createElement("p");
+      p.className = cls;
+      p.textContent = text;
+      $("creds-log").appendChild(p);
+      $("creds-log").scrollTop = $("creds-log").scrollHeight;
+    }
+    function credsTextOk() {
+      const t = credsText.value;
+      const need = ["{login}", "{password}"].filter((k) => !t.includes(k));
+      if (need.length) { $("creds-log").innerHTML = ""; credsLog("err", `The message must contain ${need.join(" and ")}.`); return false; }
+      return true;
+    }
+
+    $("creds-test").addEventListener("click", async () => {
+      if (!credsTextOk()) return;
+      const x = credsReady().find((y) => y.r.team_id === $("creds-test-team").value);
+      if (!x) return;
+      $("creds-log").innerHTML = "";
+      $("creds-test").disabled = true;
+      const err = await sendCred(x);
+      $("creds-test").disabled = false;
+      if (!err) credSent.add(x.r.team_id);
+      credsLog(err ? "err" : "ok", err ? `✗ ${x.team.name}: ${err}` : `✓ Test sent to ${x.team.name} (${x.r.login}). Check that captain's Telegram.`);
+      showCreds();
+    });
+
+    $("creds-send").addEventListener("click", async () => {
+      if (!credsTextOk()) return;
+      const list = credsReady().filter((x) => !credSent.has(x.r.team_id));
+      if (!list.length) return;
+      if (!confirm(`Send contest logins to ${list.length} captains on Telegram? Each team gets only its own login.`)) return;
+      $("creds-log").innerHTML = "";
+      $("creds-send").disabled = $("creds-test").disabled = true;
+      let sent = 0;
+      const failed = [];
+      for (const x of list) {
+        const err = await sendCred(x);
+        if (err) { failed.push(x); credsLog("err", `✗ ${x.team.name} (${x.r.login})${x.team.owner?.username ? " @" + x.team.owner.username : ""}: ${err}`); }
+        else { sent++; credSent.add(x.r.team_id); credsLog("ok", `✓ ${x.team.name} → ${x.r.login}`); }
+        await new Promise((r) => setTimeout(r, 80));
+      }
+      $("creds-test").disabled = false;
+      credsLog("sum", `Sent ${sent} of ${list.length}.` + (failed.length ? ` ${failed.length} failed. Press Send again to retry only those.` : ""));
+      showCreds();
     });
 
     const saved = store.get();
