@@ -110,6 +110,10 @@
           <div id="msg-photo-preview" class="msg-previews"></div>
         </div>
         <div class="field">
+          <label for="msg-file">File <span class="hint">· optional, a public https:// link to a PDF (up to 20 MB). Captains get it as a file they can open and save</span></label>
+          <input type="text" id="msg-file" spellcheck="false" autocomplete="off" style="font:400 13px 'JetBrains Mono',monospace">
+        </div>
+        <div class="field">
           <label for="msg-test-team">1. Send a test to one team first</label>
           <div class="msg-row">
             <select id="msg-test-team"></select>
@@ -329,21 +333,21 @@
     $("live-check-btn").addEventListener("click", liveCheck);
 
     // ---- Message captains ----
-    const DRAFT = "b26_admin_msg_v3";
+    const DRAFT = "b26_admin_msg_v4";
     const DEFAULT_MSG = `Beimaral Cup 2026 · {team}
 
-🔥 The contest is this Sunday, December 20, 12:00 (Almaty time)! Thank you for registering.
+📄 Here are the contest rules. Please read them before Sunday: they cover the contest format, what's allowed and how scoring works.
 
-Onsite teams: please check that every member's first and last name matches their ID. We pass the list to SDU security. You can edit your team until Friday, December 18, 12:00: mezuncup.kz/beimaral26/register/
-
-Have friends who haven't registered yet? Tell them, there's still time until Friday 12:00.
-
-12 problems and the certificates are waiting for you. See you on Sunday!
+See you on Sunday, December 20, at 12:00!
 Questions: @not1deal`;
-    const DEFAULT_PHOTO = "https://mezuncup.kz/beimaral26/assets/announce/problems.jpg\nhttps://mezuncup.kz/beimaral26/assets/announce/certificate.png";
+    const DEFAULT_PHOTO = "";
+    const DEFAULT_FILE = "https://mezuncup.kz/beimaral26/assets/announce/Beimaral-Cup-2026-Rules.pdf";
     const msgText = $("msg-text");
     try { msgText.value = sessionStorage.getItem(DRAFT) || DEFAULT_MSG; } catch { msgText.value = DEFAULT_MSG; }
     msgText.addEventListener("input", () => { try { sessionStorage.setItem(DRAFT, msgText.value); } catch {} });
+    const msgFile = $("msg-file");
+    try { msgFile.value = sessionStorage.getItem(DRAFT + "_file") ?? DEFAULT_FILE; } catch { msgFile.value = DEFAULT_FILE; }
+    msgFile.addEventListener("input", () => { try { sessionStorage.setItem(DRAFT + "_file", msgFile.value); } catch {} });
     const msgPhoto = $("msg-photo");
     const preview = $("msg-photo-preview");
     try { msgPhoto.value = sessionStorage.getItem(DRAFT + "_photos") ?? DEFAULT_PHOTO; } catch { msgPhoto.value = DEFAULT_PHOTO; }
@@ -387,7 +391,7 @@ Questions: @not1deal`;
       const res = await fetch("/api/beimaral26/admin/message", {
         method: "POST",
         headers: { "content-type": "application/json", authorization: "Bearer " + store.get() },
-        body: JSON.stringify({ teamId: team.id, text, photoUrls: photoList() }),
+        body: JSON.stringify({ teamId: team.id, text, photoUrls: photoList(), fileUrl: msgFile.value.trim() }),
       }).catch(() => null);
       if (!res) return "Couldn't reach the server.";
       if (res.ok) return null;

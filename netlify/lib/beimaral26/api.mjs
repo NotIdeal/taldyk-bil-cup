@@ -124,6 +124,18 @@ export async function sendTelegramAlbum(botToken, chatId, photoUrls, captionHtml
   if (!data.ok) throw new Error(data.description || `Telegram HTTP ${res.status}`);
 }
 
+// Telegram fetches the file from fileUrl itself (a public https link; PDF and ZIP work, up to 20 MB).
+export async function sendTelegramDocument(botToken, chatId, fileUrl, captionHtml) {
+  const res = await fetch(`https://api.telegram.org/bot${botToken}/sendDocument`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ chat_id: chatId, document: fileUrl, ...(captionHtml ? { caption: captionHtml, parse_mode: "HTML" } : {}) }),
+    signal: AbortSignal.timeout(20000),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!data.ok) throw new Error(data.description || `Telegram HTTP ${res.status}`);
+}
+
 // Points the bot's webhook at this site, once per warm function instance. It runs only on the
 // real site host, so a deploy preview or a local test never steals the bot.
 let webhookReady = false;
@@ -298,6 +310,8 @@ export async function handle(req, env) {
         const photos = rawPhotos.filter((u) => typeof u === "string").map((u) => u.trim()).filter(Boolean);
         if (photos.length > 10) return fail(400, "Telegram allows up to 10 images in one message.");
         if (photos.some((u) => !/^https:\/\/\S+$/.test(u))) return fail(400, "Each image link must start with https://.");
+        const file = typeof body?.fileUrl === "string" ? body.fileUrl.trim() : "";
+        if (file && !/^https:\/\/\S+$/.test(file)) return fail(400, "The file link must start with https://.");
         const team = (await allTeams(store)).find((t) => t.id === body?.teamId);
         if (!team) return fail(404, "Team not found.");
         const personal = escapeHtml(text).replaceAll("{team}", `<b>${escapeHtml(team.name)}</b>`);
@@ -308,7 +322,10 @@ export async function handle(req, env) {
           const caption = fits ? personal : "";
           if (photos.length === 1) await sendTelegramPhoto(env.TELEGRAM_BOT_TOKEN, team.ownerId, photos[0], caption);
           else if (photos.length > 1) await sendTelegramAlbum(env.TELEGRAM_BOT_TOKEN, team.ownerId, photos, caption);
-          if (!photos.length || !fits) await sendTelegram(env.TELEGRAM_BOT_TOKEN, team.ownerId, personal);
+          // With no pictures, a short text rides on the file as its caption.
+          const textOnFile = file && !photos.length && fits;
+          if ((!photos.length || !fits) && !textOnFile) await sendTelegram(env.TELEGRAM_BOT_TOKEN, team.ownerId, personal);
+          if (file) await sendTelegramDocument(env.TELEGRAM_BOT_TOKEN, team.ownerId, file, textOnFile ? personal : "");
         } catch (e) {
           return fail(502, e.message.includes("blocked") || e.message.includes("can't initiate")
             ? "The captain hasn't allowed the bot to message them."
