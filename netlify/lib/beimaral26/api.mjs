@@ -84,6 +84,26 @@ async function allTeams(store) {
 
 const escapeHtml = (s) => String(s).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
 
+// "Is your team coming?" buttons. The answer is saved on the team and shown in the admin panel;
+// the chosen button gets a check mark, and the captain can change it by tapping the other one.
+const rsvpKeyboard = (teamId, answer) => ({
+  inline_keyboard: [[
+    { text: `✅ We're coming${answer === "yes" ? " ✓" : ""}`, callback_data: `rsvp:yes:${teamId}` },
+    { text: `❌ Can't come${answer === "no" ? " ✓" : ""}`, callback_data: `rsvp:no:${teamId}` },
+  ]],
+});
+async function telegramCall(botToken, method, body) {
+  const res = await fetch(`https://api.telegram.org/bot${botToken}/${method}`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(5000),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!data.ok) throw new Error(data.description || `Telegram HTTP ${res.status}`);
+  return data.result;
+}
+
 export async function sendTelegram(botToken, chatId, html, extra = {}) {
   const res = await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
     method: "POST",
@@ -146,7 +166,7 @@ async function ensureWebhook(env, req) {
   const res = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/setWebhook`, {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ url: `${site}/api/beimaral26/telegram-webhook`, secret_token: webhookSecret(env), allowed_updates: ["message"] }),
+    body: JSON.stringify({ url: `${site}/api/beimaral26/telegram-webhook`, secret_token: webhookSecret(env), allowed_updates: ["message", "callback_query"] }),
     signal: AbortSignal.timeout(4000),
   });
   const data = await res.json().catch(() => ({}));
@@ -206,6 +226,28 @@ export async function handle(req, env) {
           return fail(401, "Unauthorized.");
         }
         const update = await req.json().catch(() => null);
+        const cb = update?.callback_query;
+        const m = typeof cb?.data === "string" ? cb.data.match(/^rsvp:(yes|no):([\w-]{1,40})$/) : null;
+        if (m) {
+          const [, answer, teamId] = m;
+          let reply = "This team wasn't found.";
+          for (const key of await store.list("teams/")) {
+            const team = await store.get(key);
+            if (team?.id !== teamId) continue;
+            if (String(team.ownerId) !== String(cb.from?.id)) { reply = "Only the team captain can answer."; break; }
+            await store.set(key, { ...team, rsvp: { answer, at: new Date().toISOString() } });
+            reply = answer === "yes" ? "Thanks! See you at SDU." : "Thanks for letting us know.";
+            if (cb.message) {
+              await telegramCall(env.TELEGRAM_BOT_TOKEN, "editMessageReplyMarkup", {
+                chat_id: cb.message.chat.id, message_id: cb.message.message_id, reply_markup: rsvpKeyboard(teamId, answer),
+              }).catch((e) => console.warn("rsvp keyboard not updated:", e.message));
+            }
+            break;
+          }
+          await telegramCall(env.TELEGRAM_BOT_TOKEN, "answerCallbackQuery", { callback_query_id: cb.id, text: reply })
+            .catch((e) => console.warn("callback not answered:", e.message));
+          return json(200, { ok: true });
+        }
         const from = update?.message?.from;
         if (from && !from.is_bot && update.message.chat?.type === "private") {
           const tgUser = { id: Number(from.id), username: from.username || null, firstName: from.first_name || "", lastName: from.last_name || "" };
@@ -339,14 +381,18 @@ export async function handle(req, env) {
         }
         // A photo caption holds at most 1,024 characters; a longer text goes as a second message.
         const visibleLength = visibleText.length;
+        const rsvp = body?.rsvp === true;
         try {
-          const fits = visibleLength <= 1024;
+          // With answer buttons the text always goes as its own message, so the buttons sit under it.
+          const fits = visibleLength <= 1024 && !rsvp;
           const caption = fits ? personal : "";
           if (photos.length === 1) await sendTelegramPhoto(env.TELEGRAM_BOT_TOKEN, team.ownerId, photos[0], caption);
           else if (photos.length > 1) await sendTelegramAlbum(env.TELEGRAM_BOT_TOKEN, team.ownerId, photos, caption);
           // With no pictures, a short text rides on the file as its caption.
           const textOnFile = file && !photos.length && fits;
-          if ((!photos.length || !fits) && !textOnFile) await sendTelegram(env.TELEGRAM_BOT_TOKEN, team.ownerId, personal);
+          if ((!photos.length || !fits) && !textOnFile) {
+            await sendTelegram(env.TELEGRAM_BOT_TOKEN, team.ownerId, personal, rsvp ? { reply_markup: rsvpKeyboard(team.id, team.rsvp?.answer) } : {});
+          }
           if (file) await sendTelegramDocument(env.TELEGRAM_BOT_TOKEN, team.ownerId, file, textOnFile ? personal : "");
         } catch (e) {
           return fail(502, e.message.includes("blocked") || e.message.includes("can't initiate")

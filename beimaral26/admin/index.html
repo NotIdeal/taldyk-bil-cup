@@ -78,6 +78,7 @@
         <div class="fact"><p class="fact-label">Online</p><p class="fact-value" id="s-online">0</p></div>
         <div class="fact"><p class="fact-label">Women teams</p><p class="fact-value" id="s-women">0</p></div>
         <div class="fact"><p class="fact-label">Participants</p><p class="fact-value" id="s-people">0</p></div>
+        <div class="fact"><p class="fact-label">Onsite coming</p><p class="fact-value" id="s-rsvp">–</p></div>
       </div>
 
       <section class="panel msg" id="live">
@@ -145,6 +146,9 @@
           <input type="text" id="msg-file" spellcheck="false" autocomplete="off" style="font:400 13px 'JetBrains Mono',monospace">
         </div>
         <div class="field">
+          <label class="live-switch"><input type="checkbox" id="msg-rsvp"> Add “✅ We're coming / ❌ Can't come” buttons <span class="hint">· answers show in the Coming? column below</span></label>
+        </div>
+        <div class="field">
           <label for="msg-test-team">1. Send a test to one team first</label>
           <div class="msg-row">
             <select id="msg-test-team"></select>
@@ -156,6 +160,7 @@
           <div class="msg-row">
             <select id="msg-to">
               <option value="onsite">Onsite teams</option>
+              <option value="onsite-noanswer">Onsite teams that haven't answered yet</option>
               <option value="online">Online teams</option>
               <option value="all">All teams</option>
             </select>
@@ -175,7 +180,7 @@
 
       <div class="table-wrap">
         <table class="admin-table">
-          <thead><tr><th>#</th><th>Team</th><th>Members</th><th>Organization</th><th>Captain on Telegram</th><th>Format</th><th>Registered</th></tr></thead>
+          <thead><tr><th>#</th><th>Team</th><th>Members</th><th>Organization</th><th>Captain on Telegram</th><th>Format</th><th>Coming?</th><th>Registered</th></tr></thead>
           <tbody id="rows"></tbody>
         </table>
       </div>
@@ -245,13 +250,16 @@
       $("s-online").textContent = teams.filter((t) => !t.onsite).length;
       $("s-women").textContent = teams.filter((t) => t.women).length;
       $("s-people").textContent = teams.reduce((n, t) => n + t.members.length, 0);
+      const ons = teams.filter((t) => t.onsite);
+      const yes = ons.filter((t) => t.rsvp?.answer === "yes").length, no = ons.filter((t) => t.rsvp?.answer === "no").length;
+      $("s-rsvp").innerHTML = `${yes}<small style="display:block;font-size:13px;font-weight:400;color:var(--text-3)">${no} can't · ${ons.length - yes - no} no answer</small>`;
 
       const q = $("search").value.trim().toLowerCase();
       const list = teams.map((t, i) => ({ ...t, n: i + 1 })).filter((t) =>
         !q || [t.name, t.organization, captain(t), t.owner?.firstName, t.owner?.lastName, ...t.members.map((m) => m.fullName)].join(" ").toLowerCase().includes(q));
 
-      if (!teams.length) { $("rows").innerHTML = `<tr><td colspan="7" class="empty">No teams yet.</td></tr>`; return; }
-      if (!list.length) { $("rows").innerHTML = `<tr><td colspan="7" class="empty">No teams match your search.</td></tr>`; return; }
+      if (!teams.length) { $("rows").innerHTML = `<tr><td colspan="8" class="empty">No teams yet.</td></tr>`; return; }
+      if (!list.length) { $("rows").innerHTML = `<tr><td colspan="8" class="empty">No teams match your search.</td></tr>`; return; }
 
       $("rows").innerHTML = list.map((t) => {
         const u = captain(t);
@@ -266,6 +274,7 @@
           <td class="wrap-cell">${esc(t.organization)}</td>
           <td class="tg">${tg}</td>
           <td><span class="tag${t.onsite ? " tag-onsite" : ""}">${t.onsite ? "Onsite" : "Online"}</span>${t.women ? `<span class="tag tag-accent">Women</span>` : ""}<button type="button" class="link-btn" data-move="${esc(t.id)}">Make ${t.onsite ? "online" : "onsite"}</button></td>
+          <td>${t.rsvp ? `<span class="tag${t.rsvp.answer === "yes" ? " tag-onsite" : ""}">${t.rsvp.answer === "yes" ? "✅ Coming" : "❌ Can't"}</span><small class="when" style="display:block">${esc(fmtDate(t.rsvp.at))}</small>` : `<span class="when">–</span>`}</td>
           <td class="when">${esc(fmtDate(t.createdAt))}</td>
         </tr>`;
       }).join("");
@@ -368,23 +377,20 @@
     $("live-check-btn").addEventListener("click", liveCheck);
 
     // ---- Message captains ----
-    const DRAFT = "b26_admin_msg_v5";
+    const DRAFT = "b26_admin_msg_v6";
     const DEFAULT_MSG = `Beimaral Cup 2026 · {team}
 
-📄 The onsite rules are attached. Please read them before Sunday.
+The contest is today, Sunday, December 20, at SDU University, rooms L101 and L102.
+Check-in opens at 10:30, the contest starts at 12:00.
 
-Most important: prepare your laptop at home.
-• Install OBS Studio (obsproject.com). Record your whole screen, webcam and microphone for the entire contest.
-• Set the recording format to MKV and keep at least 20 GB free.
-• Make a 5-minute test recording and check it plays back.
-• Bring your charger.
+Is your team coming? Please tap a button below so we can prepare your seats. If your plans change, just tap the other one.
 
-A missing or incomplete recording may lead to disqualification. AI tools of any kind are not allowed.
-
-See you on Sunday, December 20! Check-in opens at 10:30, the contest starts at 12:00.
 Questions: @not1deal`;
     const DEFAULT_PHOTO = "";
-    const DEFAULT_FILE = "https://mezuncup.kz/beimaral26/assets/announce/Beimaral-Cup-2026-Onsite-Rules.pdf";
+    const DEFAULT_FILE = "";
+    const msgRsvp = $("msg-rsvp");
+    try { msgRsvp.checked = (sessionStorage.getItem(DRAFT + "_rsvp") ?? "1") === "1"; } catch { msgRsvp.checked = true; }
+    msgRsvp.addEventListener("change", () => { try { sessionStorage.setItem(DRAFT + "_rsvp", msgRsvp.checked ? "1" : "0"); } catch {} });
     const msgText = $("msg-text");
     try { msgText.value = sessionStorage.getItem(DRAFT) || DEFAULT_MSG; } catch { msgText.value = DEFAULT_MSG; }
     msgText.addEventListener("input", () => { try { sessionStorage.setItem(DRAFT, msgText.value); } catch {} });
@@ -410,6 +416,7 @@ Questions: @not1deal`;
 
     const audience = () => {
       const to = $("msg-to").value;
+      if (to === "onsite-noanswer") return teams.filter((t) => t.onsite && !t.rsvp);
       return teams.filter((t) => to === "all" || (to === "onsite" ? t.onsite : !t.onsite));
     };
     function updateMessageUi() {
@@ -434,7 +441,7 @@ Questions: @not1deal`;
       const res = await fetch("/api/beimaral26/admin/message", {
         method: "POST",
         headers: { "content-type": "application/json", authorization: "Bearer " + store.get() },
-        body: JSON.stringify({ teamId: team.id, text, photoUrls: photoList(), fileUrl: msgFile.value.trim() }),
+        body: JSON.stringify({ teamId: team.id, text, photoUrls: photoList(), fileUrl: msgFile.value.trim(), rsvp: msgRsvp.checked }),
       }).catch(() => null);
       if (!res) return "Couldn't reach the server.";
       if (res.ok) return null;
