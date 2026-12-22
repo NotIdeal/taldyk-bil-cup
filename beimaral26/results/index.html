@@ -22,6 +22,7 @@
     .board .team b { font-weight: 600; overflow-wrap: anywhere; }
     .board .team small { display: block; font-size: 12.5px; line-height: 1.4; font-weight: 400; color: var(--text-3); }
     .board .team .tag { margin: 0 0 0 6px; vertical-align: 1px; font-weight: 500; }
+    .board .award { display: block; width: fit-content; margin: 4px 0; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--accent); color: var(--on-accent); }
     .board .solved-n { font-weight: 700; font-size: 17px; width: 62px; }
     .board .pen { font: 500 13px "JetBrains Mono", monospace; color: var(--text-3); width: 70px; }
     .board td.cell { font: 600 14px/1.2 "JetBrains Mono", monospace; }
@@ -77,6 +78,7 @@
       <div class="filters" role="group" aria-label="Choose standings">
         <button type="button" data-show="onsite" aria-pressed="true">Onsite</button>
         <button type="button" data-show="combined" aria-pressed="false">Combined</button>
+        <button type="button" data-show="women" aria-pressed="false">Women</button>
       </div>
       <a id="official" href="https://codeforces.com/spectator/ranklist/c01572c77197bf2bc112d92f1c2cb4c4" target="_blank" rel="noopener">See it on Codeforces</a>
     </div>
@@ -91,7 +93,7 @@
       <span><span class="key"></span>First to solve</span>
       <span>+2 means solved after two wrong tries</span>
       <span>Penalty: minutes until solved, plus 20 for each wrong try</span>
-      <span>Click a letter to read its solution</span>
+      <span>Click a letter for hints and the solution</span>
     </p>
   </main>
 
@@ -103,89 +105,91 @@
   </footer>
 
   <script>
-    // [team, school, members, onsite, solved, penalty, cells A-L]
+    // [team, school, members, onsite, women, solved, penalty, cells A-L]
     // cell: 0 = no tries, -n = n wrong tries, [wrong tries, minute] = solved
     const ROWS = [
-  ["ATBSR / TrieAgain","BIL",["Yussuf","Aldiyar","Abilmansur"],0,9,1718,[[0,10],[0,28],[4,177],0,[0,34],[0,109],0,[7,192],[18,239],[0,25],[13,64],0]],
-  ["Master ka4ka","KBTU",["Abilmansur Torekeldi","Ramazan Perdebai"],1,7,546,[[0,15],0,[4,106],0,[0,34],[0,58],[1,190],0,-18,[0,26],[0,17],-1]],
-  ["Yosik","Issyk KTL",["Arsen Ozhetov","Madi Turysbek","Ali Mukhamedzhan"],0,7,770,[[1,46],[1,76],[9,180],0,[1,35],[0,150],0,0,0,[0,30],[0,13],-5]],
-  ["One more line","KBTU",["Dias Aspandiyarov","Oleg Merezhko","Lev Beloussov"],1,6,365,[[2,49],0,[0,103],-10,[2,38],[0,74],0,-6,0,[0,16],[0,5],0]],
-  ["Okay Alright","Haileybury Almaty",["Abu Kanabek"],0,6,376,[[0,18],0,[0,79],0,[0,23],[1,200],-1,0,0,[0,27],[0,9],-5]],
-  ["InParis","Narxoz + SDU",["Dauren Maskeugaliyev","Azamat Kozhakov","Dosymzhan Seisen"],1,6,433,[[0,62],0,[1,142],-1,[0,38],[2,82],0,0,0,[1,22],[0,7],0]],
-  ["Min Code - Max Glow","KBTU",["Nuridin Kaisa","Yelnur Abdulla","Kanat Kairat"],1,6,657,[[0,12],0,[6,150],-8,[2,60],[0,114],0,0,0,[1,26],[2,75],0]],
-  ["Be good","AITU + Turan",["Abdirakhman Ismail","Zhanibek Khojabekov","Rakhat Zhaksylyk"],1,6,682,[[3,96],0,[1,184],0,[1,35],[0,65],0,0,0,[1,25],[7,17],-5]],
-  ["NOVA","IITU",["Madi Orazbaev","Tileu Kuatzhan","Manas Targyn"],1,6,1082,[[0,26],-12,[1,152],0,[2,70],[0,46],0,0,-12,[8,133],[14,155],0]],
-  ["mei mei lovers","NSPM Almaty",["Аслан Жақсыбай","Айзере Даулетқызы","Мирас Бірдай"],0,5,310,[[0,25],[2,126],0,0,[0,34],0,0,0,0,[1,58],[0,7],0]],
-  ["AzArsen_555111","Bil Atyrau + Bil Aqtobe",["Arseniy","Islam","Azamat"],0,5,341,[[0,89],[0,85],0,0,[0,12],0,0,0,0,[1,107],[1,8],0]],
-  ["восьмяши","SDU",["Dauren Baimurza","Andrei Kuzmin","Erzhan Amangeldin"],1,5,453,[[3,108],0,[1,196],0,[0,24],0,0,0,0,[0,37],[0,8],-1]],
-  ["Hazik","Taldykorgan",["Ali"],0,5,554,[[1,59],0,[1,200],0,[0,75],0,0,0,0,[0,118],[0,62],0]],
-  ["Fintech Fellows","NARXOZ University",["Arman Zhalgasbayev","Ali Manashov","Temirlan Telmanov"],0,5,617,[[1,115],0,[1,154],-4,[5,58],0,0,0,0,[0,82],[2,28],0]],
-  ["boleksin tamyr","KBTU",["Albina Yermek","Daulet Omarov","Olzhas Yergali"],1,5,649,[[2,78],0,[1,217],0,[0,103],0,0,0,0,[0,119],[1,52],0]],
-  ["baiqadam","KBTU",["Nurgazin Nurassyl","Assalbekuly Almaz","Rustem Arsen"],1,5,677,[[2,82],0,[1,179],0,[3,122],0,0,0,0,[0,100],[3,14],0]],
-  ["KAN","SDU",["Aldibek Nurdaulet","Yessen Akniet","Zainiev Kudaiberdi"],1,5,1032,[[2,237],0,[3,226],0,[4,123],0,0,0,0,[1,200],[2,6],-1]],
-  ["Jungkook oppa","NU",["Alemkhan Kassiman"],0,4,200,[[0,38],0,0,0,[1,55],0,0,0,0,[0,62],[0,25],0]],
-  ["Elite 4A Watermelon Knowledge","IITU",["Mikhail Kapitov","Nariman Ten","Amina Kenges"],1,4,327,[[2,103],0,-8,0,[1,116],0,0,-8,0,[0,42],[0,6],-1]],
-  ["10c avtoritets","SDU + KBTU + CASSINO",["Ramazan Murat","Dulat Salimzhan","Arman Satan"],1,4,609,[[1,216],0,-5,0,[1,107],0,0,0,0,[3,185],[0,1],-3]],
-  ["JOOO","NIS Uralsk",["Bagdat Kairbulatov","Tulegen Yerali"],0,4,823,[[0,192],0,0,0,[0,192],0,0,0,0,[0,201],[2,198],-3]],
-  ["Huss Huss Huss","173 Lyceum",["Ахмет Сайлаубаев","Айжарык Алихан","Махамбетов Алимжан"],0,4,853,[[2,136],0,0,0,[5,209],0,0,0,0,[0,227],[0,141],0]],
-  ["комната 20","Woosong University Kazakhstan",["Maksat Ulykpanov","Rysbek Nurgissa","Nuraly Yerassyl"],0,4,936,[[5,229],0,0,0,[1,133],0,0,0,0,[0,207],[4,167],0]],
-  ["O(DA^2)","KBTU",["Daniyar Telengutov","Adilet Sergazyuly","Aktilek Darmakhan"],0,3,75,[-1,0,-1,0,[1,15],0,0,0,0,[0,39],[0,1],0]],
-  ["Sharp Squad","Aksay BIL lyceum",["Nurlanuly Dulat"],0,3,130,[0,0,0,0,[0,46],0,0,0,0,[1,35],[0,29],0]],
-  ["gnu","SDU",["Nuraiym","Gulsezim"],1,3,300,[[0,103],0,0,0,-5,0,0,0,0,[0,128],[2,29],0]],
-  ["Ищу тиму на след год","KBTU",["Yestay Nurym"],0,3,522,[[2,38],0,0,0,[6,91],0,0,0,0,0,[8,73],0]],
-  ["Pensioners","ZhubanovUniversity",["Soolya","Nurgali Jr","AskhatPrince"],0,3,537,[[0,185],0,0,0,[8,188],0,0,0,0,-1,[0,4],0]],
-  ["Idk","Woosong University Kazakhstan",["Bekarys Ospan"],0,3,566,[[0,171],0,0,0,[7,209],0,0,0,0,0,[1,26],0]],
-  ["Avocado:/","KBTU",["Gordeyev Ilya"],0,3,578,[[2,137],0,0,0,[1,172],0,0,0,0,0,[3,149],0]],
-  ["Miracle Sort","NIS Uralsk",["Адам Нұрасыл","Жакешев Раскл","Ескали Дархан"],0,3,641,[[2,233],0,-8,0,[4,165],0,0,0,0,0,[1,103],0]],
-  ["Halyavshiki","SDU",["Tynalin Amir","Chuyev Roman","Manapov Arnur"],1,2,179,[0,0,0,0,[4,86],-3,0,0,0,0,[0,13],0]],
-  ["FOG","SDU",["Abdrakhman Zhasulan","Serikbekov Damir"],1,2,208,[-4,0,0,0,[1,112],0,0,0,-1,-1,[0,76],0]],
-  ["SEISCS","SDU",["Argyn Ardak","Yelmurat Serikbay","Yersultan Bolat"],1,2,288,[-6,0,0,0,[7,141],0,0,0,0,-3,[0,7],-1]],
-  ["vincent","KazNU + SDU",["Abilmansur Bazarbek","Muratbek Beknur"],1,2,316,[0,0,0,0,[3,138],0,0,0,0,-1,[3,58],0]],
-  ["Dissidents","Woosong University Kazakhstan",["Almas Suleimenov","Shappar Beibarys","Kharun Temirkhan"],0,2,374,[-2,0,0,0,[9,191],0,0,0,0,0,[0,3],0]],
-  ["Harmony","SDU",["Thomas Jerryт","Nurai","Dan"],1,2,399,[0,0,0,0,[3,208],0,0,0,0,0,[4,51],0]],
-  ["10th region","NU",["Wigunilmi"],0,1,60,[0,0,0,0,0,0,0,0,0,0,[1,40],0]],
-  ["AI_O(n!) Enjoyers_girls","Woosong University Kazakhstan",["Чина","Dimash","Dinislam"],0,1,91,[0,0,0,0,0,0,0,0,0,-3,[1,71],0]],
-  ["Beimaral","AITU",["Beigut Beisenkhan"],0,1,121,[0,0,0,0,0,0,0,0,0,0,[0,121],0]],
-  ["178","SDU + KBTU",["Togzhan Baltayeva","Nazym Duisen"],1,1,157,[-1,0,0,0,-2,0,0,0,0,0,[1,137],0]],
-  ["404","SDU",["Moldir","Aliya","Raushan"],1,1,443,[0,-1,0,0,-5,0,0,0,0,0,[12,203],0]],
-  ["pochtigenii","Satbayev University",["Shaimardan Indira","Begimai Yerlan","Kaussar Askarova"],1,0,0,[0,-1,0,0,0,0,0,0,0,0,-14,0]],
-  ["Sqrt(4489)","Cardiff University Kazakhstan",["Suleimen Khamitov","Nygymet Ilyas","Kuanysh Yerkhan"],0,0,0,[0,0,0,0,0,0,0,0,0,0,-4,0]],
-  ["sechs-sieben","AITU",["Nurzhan Muratkhan"],0,0,0,[0,0,0,0,0,0,0,0,0,0,-1,0]]
+  ["ATBSR / TrieAgain","BIL",["Yussuf","Aldiyar","Abilmansur"],0,0,9,1718,[[0,10],[0,28],[4,177],0,[0,34],[0,109],0,[7,192],[18,239],[0,25],[13,64],0]],
+  ["Master ka4ka","KBTU",["Abilmansur Torekeldi","Ramazan Perdebai"],1,0,7,546,[[0,15],0,[4,106],0,[0,34],[0,58],[1,190],0,-18,[0,26],[0,17],-1]],
+  ["Yosik","Issyk KTL",["Arsen Ozhetov","Madi Turysbek","Ali Mukhamedzhan"],0,0,7,770,[[1,46],[1,76],[9,180],0,[1,35],[0,150],0,0,0,[0,30],[0,13],-5]],
+  ["One more line","KBTU",["Dias Aspandiyarov","Oleg Merezhko","Lev Beloussov"],1,0,6,365,[[2,49],0,[0,103],-10,[2,38],[0,74],0,-6,0,[0,16],[0,5],0]],
+  ["Okay Alright","Haileybury Almaty",["Abu Kanabek"],0,0,6,376,[[0,18],0,[0,79],0,[0,23],[1,200],-1,0,0,[0,27],[0,9],-5]],
+  ["InParis","Narxoz + SDU",["Dauren Maskeugaliyev","Azamat Kozhakov","Dosymzhan Seisen"],1,0,6,433,[[0,62],0,[1,142],-1,[0,38],[2,82],0,0,0,[1,22],[0,7],0]],
+  ["Min Code - Max Glow","KBTU",["Nuridin Kaisa","Yelnur Abdulla","Kanat Kairat"],1,0,6,657,[[0,12],0,[6,150],-8,[2,60],[0,114],0,0,0,[1,26],[2,75],0]],
+  ["Be good","AITU + Turan",["Abdirakhman Ismail","Zhanibek Khojabekov","Rakhat Zhaksylyk"],1,0,6,682,[[3,96],0,[1,184],0,[1,35],[0,65],0,0,0,[1,25],[7,17],-5]],
+  ["NOVA","IITU",["Madi Orazbaev","Tileu Kuatzhan","Manas Targyn"],1,0,6,1082,[[0,26],-12,[1,152],0,[2,70],[0,46],0,0,-12,[8,133],[14,155],0]],
+  ["mei mei lovers","NSPM Almaty",["Аслан Жақсыбай","Айзере Даулетқызы","Мирас Бірдай"],0,0,5,310,[[0,25],[2,126],0,0,[0,34],0,0,0,0,[1,58],[0,7],0]],
+  ["AzArsen_555111","Bil Atyrau + Bil Aqtobe",["Arseniy","Islam","Azamat"],0,0,5,341,[[0,89],[0,85],0,0,[0,12],0,0,0,0,[1,107],[1,8],0]],
+  ["восьмяши","SDU",["Dauren Baimurza","Andrei Kuzmin","Erzhan Amangeldin"],1,0,5,453,[[3,108],0,[1,196],0,[0,24],0,0,0,0,[0,37],[0,8],-1]],
+  ["Hazik","Taldykorgan",["Ali"],0,0,5,554,[[1,59],0,[1,200],0,[0,75],0,0,0,0,[0,118],[0,62],0]],
+  ["Fintech Fellows","NARXOZ University",["Arman Zhalgasbayev","Ali Manashov","Temirlan Telmanov"],0,0,5,617,[[1,115],0,[1,154],-4,[5,58],0,0,0,0,[0,82],[2,28],0]],
+  ["boleksin tamyr","KBTU",["Albina Yermek","Daulet Omarov","Olzhas Yergali"],1,0,5,649,[[2,78],0,[1,217],0,[0,103],0,0,0,0,[0,119],[1,52],0]],
+  ["baiqadam","KBTU",["Nurgazin Nurassyl","Assalbekuly Almaz","Rustem Arsen"],1,0,5,677,[[2,82],0,[1,179],0,[3,122],0,0,0,0,[0,100],[3,14],0]],
+  ["KAN","SDU",["Aldibek Nurdaulet","Yessen Akniet","Zainiev Kudaiberdi"],1,0,5,1032,[[2,237],0,[3,226],0,[4,123],0,0,0,0,[1,200],[2,6],-1]],
+  ["Jungkook oppa","NU",["Alemkhan Kassiman"],0,0,4,200,[[0,38],0,0,0,[1,55],0,0,0,0,[0,62],[0,25],0]],
+  ["Elite 4A Watermelon Knowledge","IITU",["Mikhail Kapitov","Nariman Ten","Amina Kenges"],1,0,4,327,[[2,103],0,-8,0,[1,116],0,0,-8,0,[0,42],[0,6],-1]],
+  ["10c avtoritets","SDU + KBTU + CASSINO",["Ramazan Murat","Dulat Salimzhan","Arman Satan"],1,0,4,609,[[1,216],0,-5,0,[1,107],0,0,0,0,[3,185],[0,1],-3]],
+  ["JOOO","NIS Uralsk",["Bagdat Kairbulatov","Tulegen Yerali"],0,0,4,823,[[0,192],0,0,0,[0,192],0,0,0,0,[0,201],[2,198],-3]],
+  ["Huss Huss Huss","173 Lyceum",["Ахмет Сайлаубаев","Айжарык Алихан","Махамбетов Алимжан"],0,0,4,853,[[2,136],0,0,0,[5,209],0,0,0,0,[0,227],[0,141],0]],
+  ["комната 20","Woosong University Kazakhstan",["Maksat Ulykpanov","Rysbek Nurgissa","Nuraly Yerassyl"],0,0,4,936,[[5,229],0,0,0,[1,133],0,0,0,0,[0,207],[4,167],0]],
+  ["O(DA^2)","KBTU",["Daniyar Telengutov","Adilet Sergazyuly","Aktilek Darmakhan"],0,0,3,75,[-1,0,-1,0,[1,15],0,0,0,0,[0,39],[0,1],0]],
+  ["Sharp Squad","Aksay BIL lyceum",["Nurlanuly Dulat"],0,0,3,130,[0,0,0,0,[0,46],0,0,0,0,[1,35],[0,29],0]],
+  ["gnu","SDU",["Nuraiym","Gulsezim"],1,1,3,300,[[0,103],0,0,0,-5,0,0,0,0,[0,128],[2,29],0]],
+  ["Ищу тиму на след год","KBTU",["Yestay Nurym"],0,0,3,522,[[2,38],0,0,0,[6,91],0,0,0,0,0,[8,73],0]],
+  ["Pensioners","ZhubanovUniversity",["Soolya","Nurgali Jr","AskhatPrince"],0,0,3,537,[[0,185],0,0,0,[8,188],0,0,0,0,-1,[0,4],0]],
+  ["Idk","Woosong University Kazakhstan",["Bekarys Ospan"],0,0,3,566,[[0,171],0,0,0,[7,209],0,0,0,0,0,[1,26],0]],
+  ["Avocado:/","KBTU",["Gordeyev Ilya"],0,0,3,578,[[2,137],0,0,0,[1,172],0,0,0,0,0,[3,149],0]],
+  ["Miracle Sort","NIS Uralsk",["Адам Нұрасыл","Жакешев Раскл","Ескали Дархан"],0,0,3,641,[[2,233],0,-8,0,[4,165],0,0,0,0,0,[1,103],0]],
+  ["Halyavshiki","SDU",["Tynalin Amir","Chuyev Roman","Manapov Arnur"],1,0,2,179,[0,0,0,0,[4,86],-3,0,0,0,0,[0,13],0]],
+  ["FOG","SDU",["Abdrakhman Zhasulan","Serikbekov Damir"],1,0,2,208,[-4,0,0,0,[1,112],0,0,0,-1,-1,[0,76],0]],
+  ["SEISCS","SDU",["Argyn Ardak","Yelmurat Serikbay","Yersultan Bolat"],1,0,2,288,[-6,0,0,0,[7,141],0,0,0,0,-3,[0,7],-1]],
+  ["vincent","KazNU + SDU",["Abilmansur Bazarbek","Muratbek Beknur"],1,0,2,316,[0,0,0,0,[3,138],0,0,0,0,-1,[3,58],0]],
+  ["Dissidents","Woosong University Kazakhstan",["Almas Suleimenov","Shappar Beibarys","Kharun Temirkhan"],0,0,2,374,[-2,0,0,0,[9,191],0,0,0,0,0,[0,3],0]],
+  ["Harmony","SDU",["Thomas Jerryт","Nurai","Dan"],1,1,2,399,[0,0,0,0,[3,208],0,0,0,0,0,[4,51],0]],
+  ["10th region","NU",["Wigunilmi"],0,0,1,60,[0,0,0,0,0,0,0,0,0,0,[1,40],0]],
+  ["AI_O(n!) Enjoyers_girls","Woosong University Kazakhstan",["Чина","Dimash","Dinislam"],0,0,1,91,[0,0,0,0,0,0,0,0,0,-3,[1,71],0]],
+  ["Beimaral","AITU",["Beigut Beisenkhan"],0,0,1,121,[0,0,0,0,0,0,0,0,0,0,[0,121],0]],
+  ["178","SDU + KBTU",["Togzhan Baltayeva","Nazym Duisen"],1,1,1,157,[-1,0,0,0,-2,0,0,0,0,0,[1,137],0]],
+  ["404","SDU",["Moldir","Aliya","Raushan"],1,1,1,443,[0,-1,0,0,-5,0,0,0,0,0,[12,203],0]],
+  ["pochtigenii","Satbayev University",["Shaimardan Indira","Begimai Yerlan","Kaussar Askarova"],1,1,0,0,[0,-1,0,0,0,0,0,0,0,0,-14,0]],
+  ["Sqrt(4489)","Cardiff University Kazakhstan",["Suleimen Khamitov","Nygymet Ilyas","Kuanysh Yerkhan"],0,0,0,0,[0,0,0,0,0,0,0,0,0,0,-4,0]],
+  ["sechs-sieben","AITU",["Nurzhan Muratkhan"],0,0,0,0,[0,0,0,0,0,0,0,0,0,0,-1,0]]
 ];
     const NAMES = {"A": "molodoy", "B": "Haters Gonna Hate", "C": "Who Wants to Be a Millionaire?", "D": "Welcome to Beimaral Summer Camp!", "E": "Your Ancient is Under Attack!", "F": "Lost in INS", "G": "Endless Night at INS", "H": "Prime Time", "I": "Two Companies", "J": "And New!", "K": "3", "L": "Tap Out"};
-    const LINKS = { onsite: "https://codeforces.com/spectator/ranklist/c01572c77197bf2bc112d92f1c2cb4c4", combined: "https://codeforces.com/spectator/ranklist/8b723ef1b2a0fd2d7fb592fb48591691" };
+    const BEST_WOMEN = "gnu";
+    const LINKS = { women: "https://codeforces.com/spectator/ranklist/8b723ef1b2a0fd2d7fb592fb48591691", onsite: "https://codeforces.com/spectator/ranklist/c01572c77197bf2bc112d92f1c2cb4c4", combined: "https://codeforces.com/spectator/ranklist/8b723ef1b2a0fd2d7fb592fb48591691" };
     const $ = (id) => document.getElementById(id);
     const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
     const time = (m) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`;
 
     function draw(show) {
-      const list = ROWS.filter((r) => show === "combined" || r[3]);
+      const list = ROWS.filter((r) => show === "combined" || (show === "women" ? r[4] : r[3]));
       const letters = Object.keys(NAMES);
       const col = letters.map((_, i) => {
-        const solved = list.map((r) => r[6][i]).filter(Array.isArray);
-        return { solved: solved.length, tried: list.filter((r) => r[6][i] !== 0).length, first: Math.min(...solved.map((c) => c[1])) };
+        const solved = list.map((r) => r[7][i]).filter(Array.isArray);
+        return { solved: solved.length, tried: list.filter((r) => r[7][i] !== 0).length, first: Math.min(...solved.map((c) => c[1])) };
       });
       $("head").innerHTML = `<tr><th class="rank">#</th><th class="team">Team</th><th title="Problems solved">Solved</th><th>Penalty</th>${letters.map((l, i) =>
         `<th class="p"><a href="/beimaral26/editorial/#${l}" title="${esc(NAMES[l])}">${l}</a><span title="${col[i].solved} solved, ${col[i].tried} tried"><b>${col[i].solved}</b>/${col[i].tried}</span></th>`).join("")}</tr>`;
       let rank = 0;
       $("rows").innerHTML = list.map((r, n) => {
-        const [team, org, members, onsite, solved, pen, cells] = r;
-        if (!n || list[n - 1][4] !== solved || list[n - 1][5] !== pen) rank = n + 1;
+        const [team, org, members, onsite, women, solved, pen, cells] = r;
+        if (!n || list[n - 1][5] !== solved || list[n - 1][6] !== pen) rank = n + 1;
         return `<tr class="r${rank}"><td class="rank">${rank}</td>
-          <td class="team"><b>${esc(team)}</b>${show === "combined" ? `<span class="tag${onsite ? " tag-onsite" : ""}">${onsite ? "Onsite" : "Online"}</span>` : ""}<small>${esc(org)}</small><small class="who">${members.map(esc).join(", ")}</small></td>
+          <td class="team"><b>${esc(team)}</b>${show === "combined" ? `<span class="tag${onsite ? " tag-onsite" : ""}">${onsite ? "Onsite" : "Online"}</span>` : ""}${women && show !== "women" ? `<span class="tag tag-accent">Women</span>` : ""}${team === BEST_WOMEN ? `<span class="award">Best women’s team</span>` : ""}<small>${esc(org)}</small><small class="who">${members.map(esc).join(", ")}</small></td>
           <td class="solved-n">${solved}</td><td class="pen">${pen}</td>${cells.map((c, i) => Array.isArray(c)
             ? `<td class="cell ok${c[1] === col[i].first ? " first" : ""}">+${c[0] || ""}<small>${time(c[1])}</small></td>`
             : c ? `<td class="cell bad">−${-c}</td>` : `<td class="cell"></td>`).join("")}</tr>`;
       }).join("");
-      $("sub").textContent = `Final standings, December 20, 2026. ${list.length} ${show === "onsite" ? "onsite teams" : "teams, onsite and online together"}.`;
+      $("sub").textContent = `Final standings, December 20, 2026. ${list.length} ${{ onsite: "onsite teams", women: "women’s teams", combined: "teams, onsite and online together" }[show]}.`;
       $("official").href = LINKS[show];
       document.querySelectorAll("[data-show]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.show === show)));
     }
     document.querySelectorAll("[data-show]").forEach((b) => b.addEventListener("click", () => {
-      history.replaceState(null, "", b.dataset.show === "combined" ? "?show=combined" : location.pathname);
+      history.replaceState(null, "", b.dataset.show === "onsite" ? location.pathname : `?show=${b.dataset.show}`);
       draw(b.dataset.show);
     }));
-    draw(new URLSearchParams(location.search).get("show") === "combined" ? "combined" : "onsite");
+    const start = new URLSearchParams(location.search).get("show");
+    draw(start in LINKS ? start : "onsite");
   </script>
 </body>
 </html>

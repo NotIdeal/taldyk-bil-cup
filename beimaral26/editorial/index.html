@@ -4,12 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Editorial · Beimaral Cup 2026</title>
-  <meta name="description" content="Solutions and code for every problem of Beimaral Cup 2026.">
+  <meta name="description" content="Hints, solutions and code for every problem of Beimaral Cup 2026.">
   <link rel="stylesheet" href="/beimaral26/assets/style.css">
   <style>
     .upsolve { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; padding: 20px 22px; border: 1px solid var(--accent); border-radius: 14px; background: var(--accent-bg); color: var(--accent-text); margin-bottom: 32px; }
     .upsolve h2 { font-size: 18px; margin-bottom: 4px; }
     .upsolve p { font-size: 15px; max-width: 560px; }
+    .authors { color: var(--text-2); font-size: 15px; margin-bottom: 20px; }
     .toc { list-style: none; margin: 0 0 24px; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; }
     .toc a { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 8px; align-items: baseline; padding: 9px 0; border-bottom: 1px solid var(--border); color: var(--text); text-decoration: none; }
     .toc a:hover span:nth-child(2) { color: var(--accent); text-decoration: underline; }
@@ -32,10 +33,14 @@
     .prob figure { margin: 18px 0; }
     .prob figure svg { width: 100%; height: auto; display: block; }
     .prob figcaption { font-size: 14px; color: var(--text-3); margin-top: 8px; }
-    .code { margin-top: 20px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); overflow: hidden; }
-    .prob > .code { max-width: 860px; }
-    .code summary { cursor: pointer; padding: 13px 18px; font-weight: 500; font-size: 15px; }
-    .code summary:hover { background: var(--surface-2); }
+    .steps { margin-top: 20px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); overflow: hidden; }
+    .prob > .steps { max-width: 860px; }
+    .steps details + details { border-top: 1px solid var(--border); }
+    .steps summary { cursor: pointer; padding: 13px 18px; font-weight: 500; font-size: 15px; }
+    .steps summary:hover { background: var(--surface-2); }
+    .steps .full summary { font-weight: 600; }
+    .steps .in { padding: 4px 18px 10px; max-width: 756px; }
+    .steps .in > h3:first-child { margin-top: 6px; }
     .code div { position: relative; border-top: 1px solid var(--border); }
     .code pre { margin: 0; padding: 16px 18px; overflow-x: auto; font: 500 13px/1.6 "JetBrains Mono", ui-monospace, monospace; tab-size: 4; font-variant-ligatures: none; }
     .code pre b { font-weight: 500; color: var(--accent); }
@@ -64,7 +69,7 @@
   <main class="wrap">
     <div class="page-head">
       <h1>Editorial</h1>
-      <p>How to solve every problem of Beimaral Cup 2026, with code.</p>
+      <p>Every problem of Beimaral Cup 2026. Open the hints one by one, and read the solution when you are ready.</p>
     </div>
 
     <div class="upsolve">
@@ -74,6 +79,8 @@
       </div>
       <a class="btn btn-primary" href="https://codeforces.com/group/XIlC3I9Z4v" target="_blank" rel="noopener">Upsolve on Codeforces</a>
     </div>
+
+    <p class="authors">Problem authors: <a href="https://codeforces.com/profile/NotIdeal" target="_blank" rel="noopener">Beigut Beisenkhan</a> (A, B, C, E, F, G, J, K, L), <a href="https://codeforces.com/profile/ibrm" target="_blank" rel="noopener">Ibrahim Serkebay</a> (D, H), <a href="https://codeforces.com/profile/DimmyT" target="_blank" rel="noopener">Dinmukhamed Tursynbay</a> (I)</p>
 
     <ol class="toc">
       <li><a href="#A"><b>A</b><span>molodoy</span><small>29 solved</small></a></li>
@@ -92,16 +99,26 @@
 
     <section class="prob" id="A">
       <h2><b>A.</b> molodoy</h2>
-      <p class="meta">Solved by 29 of 45 teams · implementation</p>
+      <p class="meta">Author: <a href="https://codeforces.com/profile/NotIdeal" target="_blank" rel="noopener">Beigut Beisenkhan</a> · Solved by 29 of 45 teams</p>
       <p class="task">Three halls are rows of free and taken seats. In the first hall that has a suitable seat, take the one with the largest min(<var>L</var>, <var>R</var>), and the leftmost among equals.</p>
-<h3>Solution</h3>
+      <div class="steps">
+        <details><summary>Hint 1</summary><div class="in"><p>For each seat you need the number of free seats in a row on its left. If you already know it for seat <var>i</var> − 1, how do you get it for seat <var>i</var>?</p></div></details>
+        <details><summary>Hint 2</summary><div class="in"><p>The three halls have almost the same rule. Which single number is different?</p></div></details>
+        <details><summary>Hint 3</summary><div class="in"><p>Going from left to right, when should you replace the best seat found so far to end up with the leftmost one?</p></div></details>
+        <details><summary>What to know</summary><div class="in"><ul><li>Arrays and strings</li><li>Precomputing a value for every position in one pass</li><li>Careful implementation</li></ul></div></details>
+        <details class="full"><summary>Solution</summary><div class="in">
+      <h3>How to come up with it</h3>
+      <p>The direct way is to walk left and right from every seat. In an empty hall with 2 · 10<sup>5</sup> seats that is far too slow. But the walks from two neighbouring seats are almost the same, so most of the work repeats. When neighbours share work, try to get one answer from the previous one.</p>
+      <p>After that the only danger is the code. Three halls with three rules invite three copies of the same function, and mistakes hide in copies. So before writing, look for what the rules have in common.</p>
+      <h3>Step by step</h3>
       <p>For every free seat we need <var>L</var>, the number of free seats in a row directly to its left, and <var>R</var>, the same to the right. Both come from one pass over the row:</p>
       <p class="eq"><var>L</var>[<var>i</var>] = <var>L</var>[<var>i</var> − 1] + 1 if seat <var>i</var> − 1 is free, otherwise 0</p>
       <p>and symmetrically for <var>R</var>, going from right to left.</p>
       <p>The three rules are really one rule with a different number. Count how many of the two neighbours are free. Bootcamp needs at least 0, VIP at least 1, Standard at least 2. So one function handles all halls. It goes left to right and changes the answer only when the comfort is strictly larger, which gives the leftmost seat for free.</p>
       <p>The end of a row is not a free seat. That is why a hall with a single seat suits Bootcamp but not VIP.</p>
       <p><b>Complexity:</b> O(<var>a</var> + <var>b</var> + <var>c</var>) per test case.</p>
-      <details class="code"><summary>C++ solution</summary><div><button class="btn" type="button">Copy</button><pre>#include &lt;bits/stdc++.h&gt;
+        </div></details>
+        <details class="code"><summary>Code in C++</summary><div><button class="btn" type="button">Copy</button><pre>#include &lt;bits/stdc++.h&gt;
 <b>using</b> <b>namespace</b> std;
 
 <i class="c">// need = how many of the two neighbours must be free: 0, 1 or 2</i>
@@ -136,20 +153,32 @@
         <b>if</b> (!found) cout &lt;&lt; <i class="s">"GO HOME\n"</i>;
     }
 }</pre></div></details>
+      </div>
     </section>
 
     <section class="prob" id="B">
       <h2><b>B.</b> Haters Gonna Hate</h2>
-      <p class="meta">Solved by 4 of 45 teams · search, precomputation, binary search</p>
+      <p class="meta">Author: <a href="https://codeforces.com/profile/NotIdeal" target="_blank" rel="noopener">Beigut Beisenkhan</a> · Solved by 4 of 45 teams</p>
       <p class="task">A number is prime-free if none of its substrings is prime. For each query <var>n</var> ≤ 10<sup>9</sup>, count the prime-free numbers from 1 to <var>n</var>.</p>
-<h3>Few numbers survive</h3>
+      <div class="steps">
+        <details><summary>Hint 1</summary><div class="in"><p>Which digits can a prime-free number contain at all?</p></div></details>
+        <details><summary>Hint 2</summary><div class="in"><p>Remove the last digit of a prime-free number. What can you say about the rest?</p></div></details>
+        <details><summary>Hint 3</summary><div class="in"><p>How many prime-free numbers can there be up to 10<sup>9</sup>? Estimate it, or count them up to 10<sup>6</sup> with a simple program.</p></div></details>
+        <details><summary>What to know</summary><div class="in"><ul><li>Checking a number for primality by <a href="https://cp-algorithms.com/algebra/primality_tests.html" target="_blank" rel="noopener">trial division</a></li><li>Building numbers digit by digit and cutting bad branches</li><li>Answering queries with <a href="https://cp-algorithms.com/num_methods/binary_search.html" target="_blank" rel="noopener">binary search</a></li></ul></div></details>
+        <details class="full"><summary>Solution</summary><div class="in">
+      <h3>How to come up with it</h3>
+      <p>There are 10<sup>5</sup> queries and <var>n</var> goes up to 10<sup>9</sup>, so checking every number is impossible. The set of good numbers is the same for all queries, so it would be nice to have it as a ready list. The question is only whether the list is short.</p>
+      <p>Single digits already help: 2, 3, 5 and 7 are banned, so six digits are left. That gives about 10 million numbers with up to 9 digits even before we check anything else, so a list is realistic.</p>
+      <p>The other clue is the word "substring". If the whole number has no prime substring, neither does any part of it. When a property passes to every part like this, you can grow objects one symbol at a time and throw away a bad one immediately.</p>
+      <h3>Few numbers survive</h3>
       <p>The digits 2, 3, 5 and 7 are prime, so a prime-free number uses only 0, 1, 4, 6, 8 and 9. On top of that, every prefix of a prime-free number is prime-free too. So we can build all of them digit by digit and drop a number as soon as it goes bad. Up to 10<sup>9</sup> only 1,133,538 numbers survive.</p>
       <h3>Building the list</h3>
       <p>Start with 1, 4, 6, 8, 9. To add a digit <var>d</var> to a prime-free number <var>p</var>, look at <var>x</var> = 10<var>p</var> + <var>d</var>. Any substring that does not touch the last digit was already checked inside <var>p</var>, so only the suffixes of <var>x</var> are new: <var>x</var> mod 10, <var>x</var> mod 100, and so on up to <var>x</var> itself. If none is prime, <var>x</var> is prime-free.</p>
       <p>Trial division is enough for the primality test. Most candidates end in an even digit or have a small divisor, and those are rejected at once.</p>
       <p>If we go length by length and try digits in increasing order, the list comes out sorted. The answer to a query is the number of elements not greater than <var>n</var>, found by binary search. Don't forget 10<sup>9</sup> itself: it has ten digits and is prime-free.</p>
       <p><b>Complexity:</b> the list is built once, then O(log <var>K</var>) per query, where <var>K</var> ≈ 1.1 · 10<sup>6</sup>.</p>
-      <details class="code"><summary>C++ solution</summary><div><button class="btn" type="button">Copy</button><pre>#include &lt;bits/stdc++.h&gt;
+        </div></details>
+        <details class="code"><summary>Code in C++</summary><div><button class="btn" type="button">Copy</button><pre>#include &lt;bits/stdc++.h&gt;
 <b>using</b> <b>namespace</b> std;
 
 <b>bool</b> isPrime(<b>int</b> x) {
@@ -190,13 +219,24 @@
         printf(<i class="s">"%d\n"</i>, <b>int</b>(upper_bound(all.begin(), all.end(), n) - all.begin()));
     }
 }</pre></div></details>
+      </div>
     </section>
 
     <section class="prob" id="C">
       <h2><b>C.</b> Who Wants to Be a Millionaire?</h2>
-      <p class="meta">Solved by 15 of 45 teams · interactive, case analysis</p>
+      <p class="meta">Author: <a href="https://codeforces.com/profile/NotIdeal" target="_blank" rel="noopener">Beigut Beisenkhan</a> · Solved by 15 of 45 teams</p>
       <p class="task">Find a hidden number from 1 to 100 with five lifelines, each used at most once: compare with <var>m</var>, fifty-fifty, check a digit, sum of digits, parity.</p>
-<h3>Start with the strongest lifeline</h3>
+      <div class="steps">
+        <details><summary>Hint 1</summary><div class="in"><p>For each lifeline, find how many candidates can remain in the worst case if you use it first. Which one is the best?</p></div></details>
+        <details><summary>Hint 2</summary><div class="in"><p>What do the numbers from 1 to 100 with digit sum 9 look like? What does parity do to them?</p></div></details>
+        <details><summary>Hint 3</summary><div class="in"><p>After three lifelines at most 3 candidates remain. When can't the digit check tell apart two numbers with the same digit sum?</p></div></details>
+        <details><summary>What to know</summary><div class="in"><ul><li>Interactive problems and flushing the output</li><li>Thinking about the worst case</li><li>Case analysis, or a recursive search over game states</li></ul></div></details>
+        <details class="full"><summary>Solution</summary><div class="in">
+      <h3>How to come up with it</h3>
+      <p>Start by counting. A yes-or-no lifeline halves the list at best, and so does fifty-fifty. Five halvings give only 2<sup>5</sup> = 32 &lt; 100, so some lifeline must do much more than halve. Only the digit sum has many possible answers, so it is the key one.</p>
+      <p>In the worst case it leaves 10 numbers, and four lifelines remain. Halving with rounding up gives 10 → 5 → 3 → 2 → 1. It fits exactly, so every remaining lifeline has to do its full job.</p>
+      <p>Now choose the order. Parity and fifty-fifty always halve what is left here, so use them early. Higher-or-lower and the digit check let you choose a parameter, so keep them for the end, when you see the exact candidates.</p>
+      <h3>Start with the strongest lifeline</h3>
       <p>The digit sum is worth the most. The largest group with equal digit sums is 9, 18, 27, …, 90, with ten numbers. Inside such a group the numbers go up in steps of 9 (the only exception is 1, 10, 100), so odd and even alternate, and parity cuts the group in half. After <code>? 4</code> and <code>? 5</code> <b>at most 5</b> candidates remain.</p>
       <p>Next comes fifty-fifty. It removes ⌊<var>k</var>/2⌋ wrong candidates, so 5 become 3, 4 become 2, 3 become 2, and 2 become 1. It does not matter which ones Beimaral removes: <b>at most 3</b> remain, and we still have higher-or-lower and the digit check.</p>
       <h3>Finishing off</h3>
@@ -206,7 +246,8 @@
         <li><b>Three candidates <var>a</var> &lt; <var>b</var> &lt; <var>c</var>.</b> Use higher-or-lower to split off one end and keep a neighbouring pair that a digit can tell apart. Such a pair always exists: <var>b</var> has only one reversal, so it can't be the reversal of both <var>a</var> and <var>c</var>. If the pair remains, the digit check finishes the game.</li>
       </ul>
       <p>Another way is to skip the case analysis: write a recursive search over the set of candidates and the lifelines left, and let the program look for a winning move. The sets are small after the first two lifelines.</p>
-      <details class="code"><summary>C++ solution</summary><div><button class="btn" type="button">Copy</button><pre>#include &lt;bits/stdc++.h&gt;
+        </div></details>
+        <details class="code"><summary>Code in C++</summary><div><button class="btn" type="button">Copy</button><pre>#include &lt;bits/stdc++.h&gt;
 <b>using</b> <b>namespace</b> std;
 
 <b>vector</b>&lt;<b>int</b>&gt; ask(<b>const</b> <b>string</b>&amp; query) {
@@ -245,13 +286,25 @@
     }
     cout &lt;&lt; <i class="s">"! "</i> &lt;&lt; c[0] &lt;&lt; endl;
 }</pre></div></details>
+      </div>
     </section>
 
     <section class="prob" id="D">
       <h2><b>D.</b> Welcome to Beimaral Summer Camp!</h2>
-      <p class="meta">No team solved it during the contest · trees, constructive</p>
+      <p class="meta">Author: <a href="https://codeforces.com/profile/ibrm" target="_blank" rel="noopener">Ibrahim Serkebay</a> · No team solved it during the contest</p>
       <p class="task">Build a tree where every introvert (I) has at most 2 vertices within distance 2, every ambivert (A) has at most 3, and extroverts (E) don't care, or say that it is impossible.</p>
-<h3>Restating the condition</h3>
+      <div class="steps">
+        <details><summary>Hint 1</summary><div class="in"><p>Write the number of participants close to <var>v</var> using only the degrees of its neighbours.</p></div></details>
+        <details><summary>Hint 2</summary><div class="in"><p>For large <var>n</var>, where in the tree can an introvert stand? What degree must its neighbour have?</p></div></details>
+        <details><summary>Hint 3</summary><div class="in"><p>How many introverts and ambiverts can one extrovert serve? Find all the options.</p></div></details>
+        <details><summary>Hint 4</summary><div class="in"><p>You know how many extroverts must serve somebody. When can they be connected without one more extrovert in the centre?</p></div></details>
+        <details><summary>What to know</summary><div class="in"><ul><li>Trees and vertex degrees</li><li>Constructive problems</li><li>Checking small cases with brute force</li></ul></div></details>
+        <details class="full"><summary>Solution</summary><div class="in">
+      <h3>How to come up with it</h3>
+      <p>"Distance at most two" is hard to work with, so first turn it into something local. The count is just the sum of the neighbours' degrees. Limits of 2 and 3 on such a sum are tiny, so introverts and ambiverts can only live at the very edge of the tree, and the inside consists of extroverts.</p>
+      <p>This changes the question. We no longer search for a tree. We ask: <b>how few extroverts are enough</b> to serve everyone else? Extra extroverts never hurt, because they can be attached to any extrovert whose neighbours are all extroverts.</p>
+      <p>The small cases are where most attempts fail. The honest way to handle them is a brute force over all small trees. It shows that the general rule works from <var>n</var> = 6 and that a path is enough below that.</p>
+      <h3>Restating the condition</h3>
       <p>The number of vertices within distance 2 of <var>v</var> equals the sum of the degrees of its neighbours: each neighbour counts itself and everyone behind it. So this sum must be at most 2 for I and at most 3 for A.</p>
       <p>Take <var>n</var> ≥ 6. Then the only possible positions are:</p>
       <ul>
@@ -277,7 +330,8 @@
       <h3>Small trees</h3>
       <p>For <var>n</var> ≤ 5 a path is always the best shape. Put introverts at the ends, then ambiverts, and extroverts in the middle. For <var>n</var> ≤ 3 everything works. For <var>n</var> = 4 there can be at most two introverts. For <var>n</var> = 5 there can be at most two introverts, and the middle vertex must be an extrovert.</p>
       <p><b>Complexity:</b> O(<var>n</var>).</p>
-      <details class="code"><summary>C++ solution</summary><div><button class="btn" type="button">Copy</button><pre>#include &lt;bits/stdc++.h&gt;
+        </div></details>
+        <details class="code"><summary>Code in C++</summary><div><button class="btn" type="button">Copy</button><pre>#include &lt;bits/stdc++.h&gt;
 <b>using</b> <b>namespace</b> std;
 
 <b>int</b> main() {
@@ -329,23 +383,35 @@
         <b>for</b> (<b>auto</b> [u, v] : edges) cout &lt;&lt; u &lt;&lt; <i class="s">' '</i> &lt;&lt; v &lt;&lt; <i class="s">'\n'</i>;
     }
 }</pre></div></details>
+      </div>
     </section>
 
     <section class="prob" id="E">
       <h2><b>E.</b> Your Ancient is Under Attack!</h2>
-      <p class="meta">Solved by 36 of 45 teams · math, implementation</p>
+      <p class="meta">Author: <a href="https://codeforces.com/profile/NotIdeal" target="_blank" rel="noopener">Beigut Beisenkhan</a> · Solved by 36 of 45 teams</p>
       <p class="task">Beimaral plays for <var>d</var> seconds, rests for <var>y</var> hours, and repeats, starting at 00:00 tomorrow. Will he reach 100 hours by the end of the year?</p>
-<h3>The missing number</h3>
+      <div class="steps">
+        <details><summary>Hint 1</summary><div class="in"><p>Something needed for the answer is missing from the input. What is it?</p></div></details>
+        <details><summary>Hint 2</summary><div class="in"><p>"Tomorrow" and "the end of this year" depend on today. When was the contest held?</p></div></details>
+        <details><summary>Hint 3</summary><div class="in"><p>Count the full cycles of playing and resting, then handle the last incomplete one.</p></div></details>
+        <details><summary>What to know</summary><div class="in"><ul><li>Working with time in seconds</li><li>Division with remainder</li></ul></div></details>
+        <details class="full"><summary>Solution</summary><div class="in">
+      <h3>How to come up with it</h3>
+      <p>If you write down what you need, you get the hours played, the length of a cycle, and the time left until the end of the year. The first two are in the input, and the third is not. So it must be a constant, and the only place to get it is the calendar.</p>
+      <p>The first sample helps to check the idea: Beimaral needs 69 more hours and plays 12 hours a day, so the answer GG is possible only if at least 6 days are left.</p>
+      <p>The rest is a periodic process. We can't simulate it second by second for 10<sup>4</sup> tests, but all full cycles are the same, so we multiply them and look separately at the tail.</p>
+      <h3>The missing number</h3>
       <p>The statement never says how much time is left, and that is the trick: the contest was held on <b>December 20</b>. Tomorrow is December 21, so there are 11 full days until the New Year:</p>
       <p class="eq"><var>T</var> = 11 · 24 · 3600 = 950,400 seconds</p>
       <p>If you upsolve the problem on another day, still count from December 21.</p>
-      <h3>Solution</h3>
+      <h3>Step by step</h3>
       <p>One cycle of playing and resting takes <var>c</var> = <var>d</var> + 3600<var>y</var> seconds. There are ⌊<var>T</var> / <var>c</var>⌋ full cycles with <var>d</var> seconds of play in each. In the last, incomplete cycle he plays min(<var>d</var>, <var>T</var> mod <var>c</var>) seconds. In total:</p>
       <p class="eq">⌊<var>T</var> / <var>c</var>⌋ · <var>d</var> + min(<var>d</var>, <var>T</var> mod <var>c</var>)</p>
       <p>Print <code>GG</code> if this is at least 360,000 − (3600<var>h</var> + 60<var>m</var> + <var>s</var>).</p>
       <p>Working in seconds avoids all rounding. Use 64-bit integers to be safe.</p>
       <p><b>Complexity:</b> O(1) per test case.</p>
-      <details class="code"><summary>C++ solution</summary><div><button class="btn" type="button">Copy</button><pre>#include &lt;bits/stdc++.h&gt;
+        </div></details>
+        <details class="code"><summary>Code in C++</summary><div><button class="btn" type="button">Copy</button><pre>#include &lt;bits/stdc++.h&gt;
 <b>using</b> <b>namespace</b> std;
 
 <b>int</b> main() {
@@ -361,22 +427,34 @@
         cout &lt;&lt; (played &gt;= need ? <i class="s">"GG"</i> : <i class="s">"FF"</i>) &lt;&lt; <i class="s">'\n'</i>;
     }
 }</pre></div></details>
+      </div>
     </section>
 
     <section class="prob" id="F">
       <h2><b>F.</b> Lost in INS</h2>
-      <p class="meta">Solved by 9 of 45 teams · functional graph, binary lifting</p>
+      <p class="meta">Author: <a href="https://codeforces.com/profile/NotIdeal" target="_blank" rel="noopener">Beigut Beisenkhan</a> · Solved by 9 of 45 teams</p>
       <p class="task">Each zone points to one next zone. Three friends move along the arrows at the same time. Find the first minute when all three are in the same zone.</p>
-<h3>Once together, always together</h3>
+      <div class="steps">
+        <details><summary>Hint 1</summary><div class="in"><p>All three friends are in the same zone. What happens one minute later?</p></div></details>
+        <details><summary>Hint 2</summary><div class="in"><p>So if they are together at minute <var>t</var>, they are together at every later minute. How do you quickly find where a friend is after <var>t</var> minutes?</p></div></details>
+        <details><summary>Hint 3</summary><div class="in"><p>After how many minutes can you be sure that they will never meet?</p></div></details>
+        <details><summary>What to know</summary><div class="in"><ul><li>Functional graphs: every vertex has one outgoing edge</li><li><a href="https://cp-algorithms.com/graph/lca_binary_lifting.html" target="_blank" rel="noopener">Binary lifting</a></li><li><a href="https://cp-algorithms.com/num_methods/binary_search.html" target="_blank" rel="noopener">Binary search</a> on a condition that changes only once</li></ul></div></details>
+        <details class="full"><summary>Solution</summary><div class="in">
+      <h3>How to come up with it</h3>
+      <p>Simulating every query takes up to <var>n</var> steps, and 2 · 10<sup>5</sup> queries make that impossible. We need to skip many minutes at once. In a graph with one arrow from each zone, "where am I after 2<sup><var>k</var></sup> steps" can be precomputed, and any number of steps is made of such jumps.</p>
+      <p>Then look for something monotone. The friends never separate after they meet, so "are they together?" changes from no to yes only once. That is exactly what binary search needs, and with the jumps we don't even need a separate search.</p>
+      <p>You could also study trees, cycles and depths. It works, but it has many cases. The observation about meeting makes all of them unnecessary.</p>
+      <h3>Once together, always together</h3>
       <p>If all three are in one zone at minute <var>t</var>, they follow the same arrows and stay together forever. So the statement "they are together at minute <var>t</var>" is false up to some moment and true after it, and we can search for that moment with powers of two.</p>
-      <h3>Solution</h3>
+      <h3>Step by step</h3>
       <p>Precompute <code>up[k][v]</code>, the zone you reach from <var>v</var> in 2<sup><var>k</var></sup> minutes:</p>
       <p class="eq">up[<var>k</var>][<var>v</var>] = up[<var>k</var> − 1][ up[<var>k</var> − 1][<var>v</var>] ]</p>
       <p>For a query, go through <var>k</var> from 17 down to 0. If after 2<sup><var>k</var></sup> more minutes the friends are still not all together, make that jump and add 2<sup><var>k</var></sup> to the time. At the end they stand at the last minute before the meeting, so one more step gives the answer. If they are not together even then, print −1.</p>
       <p>Why is it safe to stop there? After at most <var>n</var> minutes everyone is on a cycle. On a cycle the distance between friends never changes, so if they have not met by then, they never will. The jumps add up to 2<sup>18</sup> − 1 minutes, which is more than <var>n</var>.</p>
       <p>Check the case <var>t</var> = 0 separately.</p>
       <p><b>Complexity:</b> O((<var>n</var> + <var>q</var>) log <var>n</var>).</p>
-      <details class="code"><summary>C++ solution</summary><div><button class="btn" type="button">Copy</button><pre>#include &lt;bits/stdc++.h&gt;
+        </div></details>
+        <details class="code"><summary>Code in C++</summary><div><button class="btn" type="button">Copy</button><pre>#include &lt;bits/stdc++.h&gt;
 <b>using</b> <b>namespace</b> std;
 
 <b>int</b> up[18][200001];
@@ -401,18 +479,29 @@
         printf(<i class="s">"%d\n"</i>, a == b &amp;&amp; b == c ? t + 1 : -1);
     }
 }</pre></div></details>
+      </div>
     </section>
 
     <section class="prob" id="G">
       <h2><b>G.</b> Endless Night at INS</h2>
-      <p class="meta">Solved by 1 of 45 teams · dynamic programming, max-plus matrices</p>
+      <p class="meta">Author: <a href="https://codeforces.com/profile/NotIdeal" target="_blank" rel="noopener">Beigut Beisenkhan</a> · Solved by 1 of 45 teams</p>
       <p class="task">Five floors, each with a periodic list of genres of length <var>P</var>. Every minute the friends dance for 0 to 3 points or walk to a neighbouring floor. Maximise the fun over <var>T</var> ≤ 10<sup>18</sup> minutes.</p>
-<h3>One minute as a matrix</h3>
+      <div class="steps">
+        <details><summary>Hint 1</summary><div class="in"><p>Solve the problem for a small <var>T</var>. What do you need to remember after each minute?</p></div></details>
+        <details><summary>Hint 2</summary><div class="in"><p>Everything repeats after <var>P</var> minutes. What must you know about one full period to never look inside it again?</p></div></details>
+        <details><summary>Hint 3</summary><div class="in"><p>You know the best result of one period for every pair of start and end floors. How do you get the same for two periods? For four?</p></div></details>
+        <details><summary>What to know</summary><div class="in"><ul><li>Dynamic programming over time</li><li>Matrix multiplication with max and plus</li><li><a href="https://cp-algorithms.com/algebra/Binary-exp.html" target="_blank" rel="noopener">Binary exponentiation</a></li></ul></div></details>
+        <details class="full"><summary>Solution</summary><div class="in">
+      <h3>How to come up with it</h3>
+      <p>For small <var>T</var> there is a simple DP over floors. The limit 10<sup>18</sup> says that the final solution depends on log <var>T</var>, so something has to be doubled. What can be doubled is a whole period, because all periods are equal.</p>
+      <p>The best plan for a period depends on where you start it and where you want to end it, so one number per period is not enough. There are only 5 floors, and that small number suggests keeping a 5 × 5 table for all pairs.</p>
+      <p>To join two tables, try every floor where the first part ends and the second one starts. This formula looks exactly like a matrix product, and then fast exponentiation comes to mind.</p>
+      <h3>One minute as a matrix</h3>
       <p>For a small <var>T</var> this is a simple DP: the best fun for each current floor, updated minute by minute. For 10<sup>18</sup> minutes we need to use the period.</p>
       <p>Let <var>M</var>[<var>i</var>][<var>j</var>] be the best fun over some stretch of time if we start it on floor <var>i</var> and finish on floor <var>j</var> (−∞ if impossible). Two consecutive stretches combine like a matrix product, with max instead of sum and plus instead of multiplication:</p>
       <p class="eq">(<var>A</var> ⊗ <var>B</var>)[<var>i</var>][<var>j</var>] = max<sub><var>k</var></sub> (<var>A</var>[<var>i</var>][<var>k</var>] + <var>B</var>[<var>k</var>][<var>j</var>])</p>
       <p>This product is associative, so fast exponentiation works.</p>
-      <h3>Solution</h3>
+      <h3>Step by step</h3>
       <ol>
         <li>Go through one period minute by minute and build the matrix <var>M</var> of the whole period. On the way, save the matrix <var>R</var> of its first <var>T</var> mod <var>P</var> minutes.</li>
         <li>Raise <var>M</var> to the power ⌊<var>T</var> / <var>P</var>⌋.</li>
@@ -420,7 +509,8 @@
       </ol>
       <p>In one minute floor <var>j</var> can be reached only from <var>j</var> − 1, <var>j</var> and <var>j</var> + 1, so step 1 does 5 · 5 · 3 operations per minute. The answer is at most 3 · 10<sup>18</sup> and fits in a signed 64-bit integer. Be careful with −∞: skip such cells instead of adding to them.</p>
       <p><b>Complexity:</b> O(75 · <var>P</var> + 125 · log <var>T</var>).</p>
-      <details class="code"><summary>C++ solution</summary><div><button class="btn" type="button">Copy</button><pre>#include &lt;bits/stdc++.h&gt;
+        </div></details>
+        <details class="code"><summary>Code in C++</summary><div><button class="btn" type="button">Copy</button><pre>#include &lt;bits/stdc++.h&gt;
 <b>using</b> <b>namespace</b> std;
 <b>typedef</b> <b>long</b> <b>long</b> ll;
 <b>typedef</b> <b>array</b>&lt;<b>array</b>&lt;ll, 5&gt;, 5&gt; Mat;
@@ -478,13 +568,24 @@ Mat mul(<b>const</b> Mat&amp; a, <b>const</b> Mat&amp; b) {
     res = mul(res, rest);
     cout &lt;&lt; *max_element(res[0].begin(), res[0].end()) &lt;&lt; <i class="s">'\n'</i>;
 }</pre></div></details>
+      </div>
     </section>
 
     <section class="prob" id="H">
       <h2><b>H.</b> Prime Time</h2>
-      <p class="meta">Solved by 1 of 45 teams · offline queries, segment tree</p>
+      <p class="meta">Author: <a href="https://codeforces.com/profile/ibrm" target="_blank" rel="noopener">Ibrahim Serkebay</a> · Solved by 1 of 45 teams</p>
       <p class="task">Given an array of primes, for each segment [<var>l</var>, <var>r</var>] find the prime that is not in the segment and is closest to one of its elements. If there are several, find the smallest.</p>
-<h3>Only neighbours matter</h3>
+      <div class="steps">
+        <details><summary>Hint 1</summary><div class="in"><p>Let <var>P</var> be the answer and <var>v</var> the closest element of the segment. What can you say about the primes between them?</p></div></details>
+        <details><summary>Hint 2</summary><div class="in"><p>Fix a position <var>i</var> and the next prime <var>p</var> after <var>a<sub>i</sub></var>. For which segments [<var>l</var>, <var>r</var>] is <var>a<sub>i</sub></var> inside and <var>p</var> not?</p></div></details>
+        <details><summary>Hint 3</summary><div class="in"><p>Now every position gives a rectangle of good (<var>l</var>, <var>r</var>). Sort the queries by <var>l</var>. How do you find the smallest value among the rectangles that cover a point?</p></div></details>
+        <details><summary>What to know</summary><div class="in"><ul><li>Gaps between primes and <a href="https://cp-algorithms.com/algebra/primality_tests.html" target="_blank" rel="noopener">trial division</a></li><li>Offline queries and sweeping over one border</li><li><a href="https://cp-algorithms.com/data_structures/segment_tree.html" target="_blank" rel="noopener">Segment tree</a></li><li>Heaps with lazy deletion</li></ul></div></details>
+        <details class="full"><summary>Solution</summary><div class="in">
+      <h3>How to come up with it</h3>
+      <p>The answer can be any prime, so first reduce the number of candidates. Take the closest pair and ask what stands between the two primes. If something there were free, it would be a better answer. So only neighbouring primes matter, and there are at most two candidates per element.</p>
+      <p>The hard part is "<var>p</var> is not in the segment". Conditions like "is not there" become simple if you look at the nearest occurrences: the segment must end before the next one and start after the previous one. So for a fixed position the good <var>l</var> and <var>r</var> form two independent ranges, which is a rectangle.</p>
+      <p>Now it is a standard question: points, rectangles, and a minimum over the rectangles that cover a point. The queries are known in advance, so one coordinate can become time, and a segment tree handles the other.</p>
+      <h3>Only neighbours matter</h3>
       <p>Let <var>P</var> be the answer and <var>v</var> the closest element of the segment. If there were a prime between <var>P</var> and <var>v</var> that is not in the segment, it would be closer. So every prime between them is in the segment, and the last one before <var>P</var> is a direct neighbour of <var>P</var> in the sequence of all primes.</p>
       <p>This means it is enough to look at pairs (<var>v</var>, <var>p</var>), where <var>v</var> is in the segment, <var>p</var> is the previous or the next prime after <var>v</var>, and <var>p</var> is not in the segment. The answer is the pair with the smallest (|<var>v</var> − <var>p</var>|, <var>p</var>).</p>
       <p>Neighbouring primes are found by checking numbers one by one. Below 2 · 10<sup>9</sup> the gaps are short, and trial division by primes up to 45,000 is fast enough.</p>
@@ -496,7 +597,8 @@ Mat mul(<b>const</b> Mat&amp; a, <b>const</b> Mat&amp; b) {
       <p>Move <var>l</var> from <var>n</var> down to 1. When <var>l</var> = <var>i</var>, add the rectangles of position <var>i</var> to a segment tree over <var>r</var>, on the range [<var>i</var>, <var>y</var>). Each node of the tree keeps a heap of candidates. A rectangle expires when <var>l</var> ≤ <var>x</var>. Since <var>l</var> only goes down, an expired rectangle never comes back, so we can delete it lazily when it shows up at the top of a heap.</p>
       <p>To answer a query, walk from the leaf <var>r</var> to the root and take the smallest top.</p>
       <p><b>Complexity:</b> O((<var>n</var> + <var>q</var>) log<sup>2</sup> <var>n</var>), plus the search for neighbouring primes.</p>
-      <details class="code"><summary>C++ solution</summary><div><button class="btn" type="button">Copy</button><pre>#include &lt;bits/stdc++.h&gt;
+        </div></details>
+        <details class="code"><summary>Code in C++</summary><div><button class="btn" type="button">Copy</button><pre>#include &lt;bits/stdc++.h&gt;
 <b>using</b> <b>namespace</b> std;
 <b>typedef</b> <b>pair</b>&lt;<b>int</b>, <b>long</b> <b>long</b>&gt; Cand;<i class="c">               // (distance, prime)</i>
 
@@ -583,13 +685,24 @@ Mat mul(<b>const</b> Mat&amp; a, <b>const</b> Mat&amp; b) {
     }
     <b>for</b> (<b>long</b> <b>long</b> x : ans) printf(<i class="s">"%lld\n"</i>, x);
 }</pre></div></details>
+      </div>
     </section>
 
     <section class="prob" id="I">
       <h2><b>I.</b> Two Companies</h2>
-      <p class="meta">Solved by 1 of 45 teams · DSU, square root decomposition</p>
+      <p class="meta">Author: <a href="https://codeforces.com/profile/DimmyT" target="_blank" rel="noopener">Dinmukhamed Tursynbay</a> · Solved by 1 of 45 teams</p>
       <p class="task">Every road belongs to a company. For each query (<var>x</var>, <var>y</var>), count the connected components if only the roads of these two companies remain.</p>
-<h3>The idea</h3>
+      <div class="steps">
+        <details><summary>Hint 1</summary><div class="in"><p>How do you find the answer if only one company keeps working? Which of its roads can you throw away?</p></div></details>
+        <details><summary>Hint 2</summary><div class="in"><p>You know the components of the bigger company. What is left to do for the smaller one?</p></div></details>
+        <details><summary>Hint 3</summary><div class="in"><p>If the same pair is never computed twice, how large can the sum of the sizes of the smaller companies be?</p></div></details>
+        <details><summary>What to know</summary><div class="in"><ul><li><a href="https://cp-algorithms.com/data_structures/disjoint_set_union.html" target="_blank" rel="noopener">Disjoint set union (DSU)</a></li><li>Spanning forests</li><li><a href="https://cp-algorithms.com/data_structures/sqrt_decomposition.html" target="_blank" rel="noopener">Square root</a> estimates of the total work</li><li>Offline queries and saving repeated answers</li></ul></div></details>
+        <details class="full"><summary>Solution</summary><div class="in">
+      <h3>How to come up with it</h3>
+      <p>Building a DSU from scratch for every query is too slow when a query uses many roads. But a big company appears in many queries with the same components, so it is a waste to build them again.</p>
+      <p>This leads to a common trick for pairs: prepare the bigger object once and go only through the smaller one. The slow case would be many pairs where both companies are big. But all companies have only <var>m</var> roads in total, so there can't be many big ones. When sizes add up to a fixed sum, always check whether "work by the smaller one" is already fast enough.</p>
+      <p>One trap remains. The same pair of two big companies can be asked many times, so repeated pairs must be answered from memory.</p>
+      <h3>The idea</h3>
       <p>For one company the answer is easy: <var>n</var> minus the number of edges in its spanning forest. So first leave only the spanning forest of each company, since other roads never change anything.</p>
       <p>For a pair, take the components of the bigger company as they are, and add the roads of the <b>smaller</b> one with a DSU. Each successful union makes one region fewer.</p>
       <h3>Why it is fast</h3>
@@ -602,7 +715,8 @@ Mat mul(<b>const</b> Mat&amp; a, <b>const</b> Mat&amp; b) {
       <h3>Implementation</h3>
       <p>Group the queries by the bigger company. For each such company, build its components once and write the component number of every vertex into an array. For each smaller company, run a DSU on these numbers. After that, reset only the cells you touched. Resetting the whole array every time would take O(<var>n</var>) per query, which is too slow.</p>
       <p><b>Complexity:</b> O(<var>m</var>√<var>q</var> · α(<var>n</var>) + <var>q</var> log <var>q</var>).</p>
-      <details class="code"><summary>C++ solution</summary><div><button class="btn" type="button">Copy</button><pre>#include &lt;bits/stdc++.h&gt;
+        </div></details>
+        <details class="code"><summary>Code in C++</summary><div><button class="btn" type="button">Copy</button><pre>#include &lt;bits/stdc++.h&gt;
 <b>using</b> <b>namespace</b> std;
 
 <b>vector</b>&lt;<b>int</b>&gt; p;
@@ -670,13 +784,24 @@ Mat mul(<b>const</b> Mat&amp; a, <b>const</b> Mat&amp; b) {
         <b>for</b> (<b>int</b> x : ans) printf(<i class="s">"%d\n"</i>, x);
     }
 }</pre></div></details>
+      </div>
     </section>
 
     <section class="prob" id="J">
       <h2><b>J.</b> And New!</h2>
-      <p class="meta">Solved by 26 of 45 teams · recursion</p>
+      <p class="meta">Author: <a href="https://codeforces.com/profile/NotIdeal" target="_blank" rel="noopener">Beigut Beisenkhan</a> · Solved by 26 of 45 teams</p>
       <p class="task">A match has at most <var>n</var> ≤ 14 games and stops as soon as the winner is known. Count the possible sequences of results.</p>
-<h3>Solution</h3>
+      <div class="steps">
+        <details><summary>Hint 1</summary><div class="in"><p>Which two numbers fully describe the current state of the match?</p></div></details>
+        <details><summary>Hint 2</summary><div class="in"><p>The leader is ahead by 2 points and 2 games are left. Is the winner already known?</p></div></details>
+        <details><summary>Hint 3</summary><div class="in"><p>How many sequences of results are there for <var>n</var> = 14 if the match never stops early?</p></div></details>
+        <details><summary>What to know</summary><div class="in"><ul><li>Recursion</li><li>Counting with simple states</li></ul></div></details>
+        <details class="full"><summary>Solution</summary><div class="in">
+      <h3>How to come up with it</h3>
+      <p>The limit <var>n</var> ≤ 14 is a hint on its own: 3<sup>14</sup> is less than 5 million, so we can simply go through all matches. No formula is needed.</p>
+      <p>Everything then depends on one condition: when is the match over? Don't guess it. Give all the remaining games to the player who is behind and see whether they can at least equalise. If they can, the winner is not known yet.</p>
+      <p>Check your condition on the sample with <var>n</var> = 3 by hand. It is small enough and catches the mistake with an equal score.</p>
+      <h3>Step by step</h3>
       <p>Only two things matter: the lead (Gukesh's points minus Sindarov's) and the number of games left. A win changes the lead by 1, and a draw does not change it.</p>
       <p>The winner is known when the player behind can't catch up even by winning every remaining game, that is, when |lead| &gt; left. If |lead| = left, the score can still become equal, so the match goes on. This gives a direct recursion:</p>
       <ul>
@@ -685,7 +810,8 @@ Mat mul(<b>const</b> Mat&amp; a, <b>const</b> Mat&amp; b) {
       </ul>
       <p>There are at most 3<sup>14</sup> ≈ 4.8 million sequences, so it runs instantly even without memoization. For <var>n</var> = 14 the answer is 2,342,761.</p>
       <p>A common mistake is to stop at |lead| ≥ left. The sample with <var>n</var> = 3 and the answer 23 catches it.</p>
-      <details class="code"><summary>C++ solution</summary><div><button class="btn" type="button">Copy</button><pre>#include &lt;bits/stdc++.h&gt;
+        </div></details>
+        <details class="code"><summary>Code in C++</summary><div><button class="btn" type="button">Copy</button><pre>#include &lt;bits/stdc++.h&gt;
 <b>using</b> <b>namespace</b> std;
 
 <i class="c">// lead = Gukesh's points minus Sindarov's points, left = games not played yet</i>
@@ -699,20 +825,29 @@ Mat mul(<b>const</b> Mat&amp; a, <b>const</b> Mat&amp; b) {
     cin &gt;&gt; n;
     cout &lt;&lt; histories(0, n) &lt;&lt; endl;
 }</pre></div></details>
+      </div>
     </section>
 
     <section class="prob" id="K">
       <h2><b>K.</b> 3</h2>
-      <p class="meta">Solved by 42 of 45 teams · guess the statement</p>
+      <p class="meta">Author: <a href="https://codeforces.com/profile/NotIdeal" target="_blank" rel="noopener">Beigut Beisenkhan</a> · Solved by 42 of 45 teams</p>
       <p class="task">The statement has only an input format, <var>n</var> from 1 to 2, and one example: for 1 the output is "Nazarbayev".</p>
-<h3>Solution</h3>
+      <div class="steps">
+        <details><summary>Hint 1</summary><div class="in"><p>There is no statement, so the sample is all you have. Who is Nazarbayev?</p></div></details>
+        <details><summary>Hint 2</summary><div class="in"><p>He was the first. What does <var>n</var> = 2 mean then?</p></div></details>
+        <details><summary>What to know</summary><div class="in"><ul><li>General knowledge</li><li>Reading samples carefully</li></ul></div></details>
+        <details class="full"><summary>Solution</summary><div class="in">
+      <h3>How to come up with it</h3>
+      <p>The input has only two possible values, and the sample gives away one of them. So the task is to find a numbered list where Nazarbayev is number 1 and which has a second element. He is best known as the first President of Kazakhstan, and the contest is held in Kazakhstan, so the list is easy to guess.</p>
+      <h3>Step by step</h3>
       <p>Nursultan Nazarbayev was the first President of Kazakhstan. So we need to print the surname of the <var>n</var>-th president, and for <var>n</var> = 2 it is Kassym-Jomart Tokayev:</p>
       <ul>
         <li><var>n</var> = 1: <code>Nazarbayev</code></li>
         <li><var>n</var> = 2: <code>Tokayev</code></li>
       </ul>
       <p>The spelling has to match, and the example hints at the usual English one.</p>
-      <details class="code"><summary>C++ solution</summary><div><button class="btn" type="button">Copy</button><pre>#include &lt;bits/stdc++.h&gt;
+        </div></details>
+        <details class="code"><summary>Code in C++</summary><div><button class="btn" type="button">Copy</button><pre>#include &lt;bits/stdc++.h&gt;
 <b>using</b> <b>namespace</b> std;
 
 <b>int</b> main() {
@@ -720,13 +855,25 @@ Mat mul(<b>const</b> Mat&amp; a, <b>const</b> Mat&amp; b) {
     cin &gt;&gt; n;
     cout &lt;&lt; (n == 1 ? <i class="s">"Nazarbayev"</i> : <i class="s">"Tokayev"</i>) &lt;&lt; endl;
 }</pre></div></details>
+      </div>
     </section>
 
     <section class="prob" id="L">
       <h2><b>L.</b> Tap Out</h2>
-      <p class="meta">No team solved it during the contest · bitmask DP</p>
+      <p class="meta">Author: <a href="https://codeforces.com/profile/NotIdeal" target="_blank" rel="noopener">Beigut Beisenkhan</a> · No team solved it during the contest</p>
       <p class="task">In a knockout tournament for <var>n</var> ≤ 16 players, the winner of a match keeps the strength <var>a</var> − <var>b</var>. Can the bracket be arranged so that Beimaral, who also wins every draw, wins the tournament?</p>
-<h3>What Beimaral needs</h3>
+      <div class="steps">
+        <details><summary>Hint 1</summary><div class="in"><p>Follow Beimaral through the bracket. How much strength does he lose in total, and when is it enough to win?</p></div></details>
+        <details><summary>Hint 2</summary><div class="in"><p>So the winner of every group he meets should be as weak as possible. What is the strength of the winner if the two halves send players with strengths <var>x</var> and <var>y</var>?</p></div></details>
+        <details><summary>Hint 3</summary><div class="in"><p>Is it enough to know the smallest possible strength for each half? Try a group where it is not.</p></div></details>
+        <details><summary>Hint 4</summary><div class="in"><p>How many different strengths can the winner of a group of 4 have?</p></div></details>
+        <details><summary>What to know</summary><div class="in"><ul><li>Dynamic programming over subsets (bitmasks)</li><li><a href="https://cp-algorithms.com/algebra/all-submasks.html" target="_blank" rel="noopener">Going through all submasks</a></li></ul></div></details>
+        <details class="full"><summary>Solution</summary><div class="in">
+      <h3>How to come up with it</h3>
+      <p>Trying all brackets is hopeless, but <var>n</var> ≤ 16 suggests subsets: there are only 2<sup>15</sup> sets of other players. A bracket is made of groups, and what happens inside a group does not depend on the rest. So a set of players is a natural DP state.</p>
+      <p>The next question is what to store for a set. For Beimaral's opponents the smallest strength is enough, because he only subtracts. It is tempting to store the minimum everywhere, but the winner inside a group has the <b>difference</b> of two strengths, and a difference is small when the values are close, not when they are small. That is why we store all possible values for small groups.</p>
+      <p>This sounds expensive until you count: a group of 4 has at most three possible values. Before giving up on "store everything", always estimate how much "everything" is.</p>
+      <h3>What Beimaral needs</h3>
       <p>With 16 players he meets one player, then the winner of a group of 2, then of a group of 4, then of a group of 8. Each time he loses as much strength as his opponent has. He wins draws, so he wins the tournament exactly when the total strength of his opponents is at most <var>s</var><sub>1</sub>.</p>
       <p>So we split the other 15 players into groups of 1, 2, 4 and 8, and we want the <b>smallest possible sum</b> of the strengths of the group winners. The groups don't affect each other, so for each group we only need the smallest strength its winner can have.</p>
       <h3>The weakest winner of a group</h3>
@@ -736,7 +883,8 @@ Mat mul(<b>const</b> Mat&amp; a, <b>const</b> Mat&amp; b) {
       <p>Let need[<var>S</var>] be the smallest total strength of Beimaral's opponents if the set <var>S</var> is his side of the bracket so far, where |<var>S</var>| is 1, 3, 7 or 15. To get it, choose which part of <var>S</var> was the last group:</p>
       <p class="eq">need[<var>S</var>] = min<sub><var>A</var> ⊂ <var>S</var></sub> (need[<var>S</var> \ <var>A</var>] + best[<var>A</var>])</p>
       <p>The answer is YES if need of all the other players is at most <var>s</var><sub>1</sub>. The sum of <var>n</var> is at most 2000, so there are at most 125 tournaments with 16 players, and everything fits easily.</p>
-      <details class="code"><summary>C++ solution</summary><div><button class="btn" type="button">Copy</button><pre>#include &lt;bits/stdc++.h&gt;
+        </div></details>
+        <details class="code"><summary>Code in C++</summary><div><button class="btn" type="button">Copy</button><pre>#include &lt;bits/stdc++.h&gt;
 <b>using</b> <b>namespace</b> std;
 
 <b>int</b> main() {
@@ -784,6 +932,7 @@ Mat mul(<b>const</b> Mat&amp; a, <b>const</b> Mat&amp; b) {
         puts(need[full] &lt;= me ? <i class="s">"YES"</i> : <i class="s">"NO"</i>);
     }
 }</pre></div></details>
+      </div>
     </section>
   </main>
 
