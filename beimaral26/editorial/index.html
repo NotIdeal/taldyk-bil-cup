@@ -1,0 +1,805 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Editorial · Beimaral Cup 2026</title>
+  <meta name="description" content="Solutions and code for every problem of Beimaral Cup 2026.">
+  <link rel="stylesheet" href="/beimaral26/assets/style.css">
+  <style>
+    .upsolve { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; padding: 20px 22px; border: 1px solid var(--accent); border-radius: 14px; background: var(--accent-bg); color: var(--accent-text); margin-bottom: 32px; }
+    .upsolve h2 { font-size: 18px; margin-bottom: 4px; }
+    .upsolve p { font-size: 15px; max-width: 560px; }
+    .toc { list-style: none; margin: 0 0 24px; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; }
+    .toc a { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 8px; align-items: baseline; padding: 9px 0; border-bottom: 1px solid var(--border); color: var(--text); text-decoration: none; }
+    .toc a:hover span:nth-child(2) { color: var(--accent); text-decoration: underline; }
+    .toc b { font: 500 14px "JetBrains Mono", monospace; color: var(--accent); }
+    .toc small { font-size: 13px; color: var(--text-3); white-space: nowrap; }
+    .prob { padding: 44px 0; border-top: 1px solid var(--border); scroll-margin-top: 60px; }
+    .prob > * { max-width: 720px; }
+    .prob h2 { font-size: 26px; }
+    .prob h2 b { color: var(--accent); font-weight: 600; margin-right: 6px; }
+    .prob .meta { color: var(--text-3); font-size: 14px; margin: 6px 0 18px; }
+    .prob h3 { font-size: 16px; margin: 24px 0 8px; }
+    .prob p { margin: 0 0 12px; }
+    .prob ul, .prob ol { margin: 0 0 12px; padding-left: 22px; }
+    .prob li { margin-bottom: 6px; }
+    .prob .task { color: var(--text-2); }
+    .prob var { font-style: italic; }
+    .prob sub, .prob sup { line-height: 0; }
+    .prob p code, .prob li code { font: 500 0.88em "JetBrains Mono", ui-monospace, monospace; background: var(--surface-2); padding: 2px 6px; border-radius: 6px; }
+    .eq { overflow-x: auto; padding: 12px 16px; border-radius: var(--radius); background: var(--surface-2); margin: 0 0 12px; white-space: nowrap; }
+    .prob figure { margin: 18px 0; }
+    .prob figure svg { width: 100%; height: auto; display: block; }
+    .prob figcaption { font-size: 14px; color: var(--text-3); margin-top: 8px; }
+    .code { margin-top: 20px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); overflow: hidden; }
+    .prob > .code { max-width: 860px; }
+    .code summary { cursor: pointer; padding: 13px 18px; font-weight: 500; font-size: 15px; }
+    .code summary:hover { background: var(--surface-2); }
+    .code div { position: relative; border-top: 1px solid var(--border); }
+    .code pre { margin: 0; padding: 16px 18px; overflow-x: auto; font: 500 13px/1.6 "JetBrains Mono", ui-monospace, monospace; tab-size: 4; font-variant-ligatures: none; }
+    .code pre b { font-weight: 500; color: var(--accent); }
+    .code pre i { font-style: normal; }
+    .code pre .c { color: var(--text-3); }
+    .code pre .s { color: var(--ok-text); }
+    .code button { position: absolute; top: 10px; right: 10px; height: 32px; padding: 0 12px; font-size: 13px; }
+    @media (max-width: 640px) { .toc { grid-template-columns: 1fr; } .upsolve .btn { width: 100%; } .code button { position: static; margin: 12px 0 0 18px; } }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="/beimaral26/"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 6h2a2 2 0 0 1 0 4h-2.3"/><path d="M7 6H5a2 2 0 0 0 0 4h2.3"/></svg></span>Beimaral Cup</a>
+      <nav class="nav" aria-label="Main">
+        <a class="nav-hide-sm" href="/beimaral26/#schedule">Schedule</a>
+        <a class="nav-hide-sm" href="/beimaral26/#sponsors">Sponsors</a>
+        <a class="nav-hide-sm" href="/beimaral26/#faq">FAQ</a>
+        <a href="/beimaral26/teams/">Teams</a>
+        <a href="/beimaral26/results/">Results</a>
+        <a href="/beimaral26/editorial/" aria-current="page">Editorial</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="page-head">
+      <h1>Editorial</h1>
+      <p>How to solve every problem of Beimaral Cup 2026, with code.</p>
+    </div>
+
+    <div class="upsolve">
+      <div>
+        <h2>Upsolving is open</h2>
+        <p>Missed a problem? All of them are in our Codeforces group. Sign in to Codeforces, open the contest there, and submit as many times as you like.</p>
+      </div>
+      <a class="btn btn-primary" href="https://codeforces.com/group/XIlC3I9Z4v" target="_blank" rel="noopener">Upsolve on Codeforces</a>
+    </div>
+
+    <ol class="toc">
+      <li><a href="#A"><b>A</b><span>molodoy</span><small>29 solved</small></a></li>
+      <li><a href="#B"><b>B</b><span>Haters Gonna Hate</span><small>4 solved</small></a></li>
+      <li><a href="#C"><b>C</b><span>Who Wants to Be a Millionaire?</span><small>15 solved</small></a></li>
+      <li><a href="#D"><b>D</b><span>Welcome to Beimaral Summer Camp!</span><small>0 solved</small></a></li>
+      <li><a href="#E"><b>E</b><span>Your Ancient is Under Attack!</span><small>36 solved</small></a></li>
+      <li><a href="#F"><b>F</b><span>Lost in INS</span><small>9 solved</small></a></li>
+      <li><a href="#G"><b>G</b><span>Endless Night at INS</span><small>1 solved</small></a></li>
+      <li><a href="#H"><b>H</b><span>Prime Time</span><small>1 solved</small></a></li>
+      <li><a href="#I"><b>I</b><span>Two Companies</span><small>1 solved</small></a></li>
+      <li><a href="#J"><b>J</b><span>And New!</span><small>26 solved</small></a></li>
+      <li><a href="#K"><b>K</b><span>3</span><small>42 solved</small></a></li>
+      <li><a href="#L"><b>L</b><span>Tap Out</span><small>0 solved</small></a></li>
+    </ol>
+
+    <section class="prob" id="A">
+      <h2><b>A.</b> molodoy</h2>
+      <p class="meta">Solved by 29 of 45 teams · implementation</p>
+      <p class="task">Three halls are rows of free and taken seats. In the first hall that has a suitable seat, take the one with the largest min(<var>L</var>, <var>R</var>), and the leftmost among equals.</p>
+<h3>Solution</h3>
+      <p>For every free seat we need <var>L</var>, the number of free seats in a row directly to its left, and <var>R</var>, the same to the right. Both come from one pass over the row:</p>
+      <p class="eq"><var>L</var>[<var>i</var>] = <var>L</var>[<var>i</var> − 1] + 1 if seat <var>i</var> − 1 is free, otherwise 0</p>
+      <p>and symmetrically for <var>R</var>, going from right to left.</p>
+      <p>The three rules are really one rule with a different number. Count how many of the two neighbours are free. Bootcamp needs at least 0, VIP at least 1, Standard at least 2. So one function handles all halls. It goes left to right and changes the answer only when the comfort is strictly larger, which gives the leftmost seat for free.</p>
+      <p>The end of a row is not a free seat. That is why a hall with a single seat suits Bootcamp but not VIP.</p>
+      <p><b>Complexity:</b> O(<var>a</var> + <var>b</var> + <var>c</var>) per test case.</p>
+      <details class="code"><summary>C++ solution</summary><div><button class="btn" type="button">Copy</button><pre>#include &lt;bits/stdc++.h&gt;
+<b>using</b> <b>namespace</b> std;
+
+<i class="c">// need = how many of the two neighbours must be free: 0, 1 or 2</i>
+<b>int</b> choose(<b>const</b> <b>string</b>&amp; s, <b>int</b> need) {
+    <b>int</b> n = s.size(), best = -1, seat = 0;
+    <b>vector</b>&lt;<b>int</b>&gt; L(n), R(n);
+    <b>for</b> (<b>int</b> i = 1; i &lt; n; i++) L[i] = s[i - 1] == <i class="s">'.'</i> ? L[i - 1] + 1 : 0;
+    <b>for</b> (<b>int</b> i = n - 2; i &gt;= 0; i--) R[i] = s[i + 1] == <i class="s">'.'</i> ? R[i + 1] + 1 : 0;
+    <b>for</b> (<b>int</b> i = 0; i &lt; n; i++) {
+        <b>if</b> (s[i] == <i class="s">'#'</i> || (L[i] &gt; 0) + (R[i] &gt; 0) &lt; need) <b>continue</b>;
+        <b>if</b> (min(L[i], R[i]) &gt; best) best = min(L[i], R[i]), seat = i + 1;
+    }
+    <b>return</b> seat;
+}
+
+<b>int</b> main() {
+    ios::sync_with_stdio(<b>false</b>);
+    cin.tie(<b>nullptr</b>);
+    <b>int</b> t;
+    cin &gt;&gt; t;
+    <b>const</b> <b>char</b>* name[] = {<i class="s">"BOOTCAMP"</i>, <i class="s">"VIP"</i>, <i class="s">"STANDARD"</i>};
+    <b>while</b> (t--) {
+        <b>int</b> a, b, c;
+        cin &gt;&gt; a &gt;&gt; b &gt;&gt; c;
+        <b>string</b> s[3];
+        cin &gt;&gt; s[0] &gt;&gt; s[1] &gt;&gt; s[2];
+        <b>bool</b> found = <b>false</b>;
+        <b>for</b> (<b>int</b> h = 0; h &lt; 3 &amp;&amp; !found; h++) {
+            <b>int</b> seat = choose(s[h], h);
+            <b>if</b> (seat) cout &lt;&lt; name[h] &lt;&lt; <i class="s">' '</i> &lt;&lt; seat &lt;&lt; <i class="s">'\n'</i>, found = <b>true</b>;
+        }
+        <b>if</b> (!found) cout &lt;&lt; <i class="s">"GO HOME\n"</i>;
+    }
+}</pre></div></details>
+    </section>
+
+    <section class="prob" id="B">
+      <h2><b>B.</b> Haters Gonna Hate</h2>
+      <p class="meta">Solved by 4 of 45 teams · search, precomputation, binary search</p>
+      <p class="task">A number is prime-free if none of its substrings is prime. For each query <var>n</var> ≤ 10<sup>9</sup>, count the prime-free numbers from 1 to <var>n</var>.</p>
+<h3>Few numbers survive</h3>
+      <p>The digits 2, 3, 5 and 7 are prime, so a prime-free number uses only 0, 1, 4, 6, 8 and 9. On top of that, every prefix of a prime-free number is prime-free too. So we can build all of them digit by digit and drop a number as soon as it goes bad. Up to 10<sup>9</sup> only 1,133,538 numbers survive.</p>
+      <h3>Building the list</h3>
+      <p>Start with 1, 4, 6, 8, 9. To add a digit <var>d</var> to a prime-free number <var>p</var>, look at <var>x</var> = 10<var>p</var> + <var>d</var>. Any substring that does not touch the last digit was already checked inside <var>p</var>, so only the suffixes of <var>x</var> are new: <var>x</var> mod 10, <var>x</var> mod 100, and so on up to <var>x</var> itself. If none is prime, <var>x</var> is prime-free.</p>
+      <p>Trial division is enough for the primality test. Most candidates end in an even digit or have a small divisor, and those are rejected at once.</p>
+      <p>If we go length by length and try digits in increasing order, the list comes out sorted. The answer to a query is the number of elements not greater than <var>n</var>, found by binary search. Don't forget 10<sup>9</sup> itself: it has ten digits and is prime-free.</p>
+      <p><b>Complexity:</b> the list is built once, then O(log <var>K</var>) per query, where <var>K</var> ≈ 1.1 · 10<sup>6</sup>.</p>
+      <details class="code"><summary>C++ solution</summary><div><button class="btn" type="button">Copy</button><pre>#include &lt;bits/stdc++.h&gt;
+<b>using</b> <b>namespace</b> std;
+
+<b>bool</b> isPrime(<b>int</b> x) {
+    <b>if</b> (x &lt; 2) <b>return</b> <b>false</b>;
+    <b>for</b> (<b>int</b> d = 2; (<b>long</b> <b>long</b>)d * d &lt;= x; d++)
+        <b>if</b> (x % d == 0) <b>return</b> <b>false</b>;
+    <b>return</b> <b>true</b>;
+}
+
+<b>int</b> main() {
+<i class="c">    // good[k] = all prime-free numbers with exactly k digits, in increasing order</i>
+    <b>vector</b>&lt;<b>int</b>&gt; all, cur = {1, 4, 6, 8, 9};
+    <b>for</b> (<b>int</b> len = 1; len &lt;= 9; len++) {
+        all.insert(all.end(), cur.begin(), cur.end());
+        <b>vector</b>&lt;<b>int</b>&gt; next;
+        <b>for</b> (<b>int</b> p : cur)
+            <b>for</b> (<b>int</b> d : {0, 1, 4, 6, 8, 9}) {
+                <b>if</b> (len == 9) <b>break</b>;
+                <b>int</b> x = p * 10 + d;
+                <b>bool</b> ok = <b>true</b>;
+<i class="c">                // every new substring is a suffix of x</i>
+                <b>for</b> (<b>long</b> <b>long</b> m = 10; ok; m *= 10) {
+                    <b>if</b> (isPrime(x % m)) ok = <b>false</b>;
+                    <b>if</b> (m &gt; x) <b>break</b>;
+                }
+                <b>if</b> (ok) next.push_back(x);
+            }
+        cur = next;
+    }
+<i class="c">    // 10^9 itself has only the substrings 0, 1, 10, 100, ... and is prime-free</i>
+    all.push_back(1000000000);
+
+    <b>int</b> q;
+    scanf(<i class="s">"%d"</i>, &amp;q);
+    <b>while</b> (q--) {
+        <b>int</b> n;
+        scanf(<i class="s">"%d"</i>, &amp;n);
+        printf(<i class="s">"%d\n"</i>, <b>int</b>(upper_bound(all.begin(), all.end(), n) - all.begin()));
+    }
+}</pre></div></details>
+    </section>
+
+    <section class="prob" id="C">
+      <h2><b>C.</b> Who Wants to Be a Millionaire?</h2>
+      <p class="meta">Solved by 15 of 45 teams · interactive, case analysis</p>
+      <p class="task">Find a hidden number from 1 to 100 with five lifelines, each used at most once: compare with <var>m</var>, fifty-fifty, check a digit, sum of digits, parity.</p>
+<h3>Start with the strongest lifeline</h3>
+      <p>The digit sum is worth the most. The largest group with equal digit sums is 9, 18, 27, …, 90, with ten numbers. Inside such a group the numbers go up in steps of 9 (the only exception is 1, 10, 100), so odd and even alternate, and parity cuts the group in half. After <code>? 4</code> and <code>? 5</code> <b>at most 5</b> candidates remain.</p>
+      <p>Next comes fifty-fifty. It removes ⌊<var>k</var>/2⌋ wrong candidates, so 5 become 3, 4 become 2, 3 become 2, and 2 become 1. It does not matter which ones Beimaral removes: <b>at most 3</b> remain, and we still have higher-or-lower and the digit check.</p>
+      <h3>Finishing off</h3>
+      <p>All remaining candidates have the same digit sum. Two such numbers consist of the same set of digits only if one is the other reversed, like 13 and 31. (10 and 100 also share digits, but by then fifty-fifty has already separated them.) In every other case there is a digit that is in one number and not in the other.</p>
+      <ul>
+        <li><b>Two candidates left.</b> If some digit tells them apart, ask about it. If they are reversals of each other, use higher-or-lower.</li>
+        <li><b>Three candidates <var>a</var> &lt; <var>b</var> &lt; <var>c</var>.</b> Use higher-or-lower to split off one end and keep a neighbouring pair that a digit can tell apart. Such a pair always exists: <var>b</var> has only one reversal, so it can't be the reversal of both <var>a</var> and <var>c</var>. If the pair remains, the digit check finishes the game.</li>
+      </ul>
+      <p>Another way is to skip the case analysis: write a recursive search over the set of candidates and the lifelines left, and let the program look for a winning move. The sets are small after the first two lifelines.</p>
+      <details class="code"><summary>C++ solution</summary><div><button class="btn" type="button">Copy</button><pre>#include &lt;bits/stdc++.h&gt;
+<b>using</b> <b>namespace</b> std;
+
+<b>vector</b>&lt;<b>int</b>&gt; ask(<b>const</b> <b>string</b>&amp; query) {
+    cout &lt;&lt; query &lt;&lt; endl;
+    <b>int</b> k;
+    cin &gt;&gt; k;
+    <b>if</b> (k &lt; 0) exit(0);
+    <b>vector</b>&lt;<b>int</b>&gt; c(k);
+    <b>for</b> (<b>int</b>&amp; x : c) cin &gt;&gt; x;
+    <b>return</b> c;
+}
+
+<b>set</b>&lt;<b>char</b>&gt; digits(<b>int</b> x) {
+    <b>string</b> s = to_string(x);
+    <b>return</b> <b>set</b>&lt;<b>char</b>&gt;(s.begin(), s.end());
+}
+
+<b>int</b> main() {
+    <b>int</b> n;
+    cin &gt;&gt; n;
+    <b>vector</b>&lt;<b>int</b>&gt; c = ask(<i class="s">"? 4"</i>);<i class="c">               // digit sum</i>
+    <b>if</b> (c.size() &gt; 1) c = ask(<i class="s">"? 5"</i>);<i class="c">         // parity: at most 5 left</i>
+    <b>if</b> (c.size() &gt; 1) c = ask(<i class="s">"? 2"</i>);<i class="c">         // fifty-fifty: at most 3 left</i>
+    <b>if</b> (c.size() == 3) {
+<i class="c">        // keep together the neighbouring pair that a digit can tell apart</i>
+        <b>int</b> m = digits(c[0]) != digits(c[1]) ? c[1] : c[0];
+        c = ask(<i class="s">"? 1 "</i> + to_string(m));
+    }
+    <b>if</b> (c.size() == 2) {
+        <b>set</b>&lt;<b>char</b>&gt; a = digits(c[0]), b = digits(c[1]);
+        <b>char</b> d = 0;
+        <b>for</b> (<b>char</b> x = <i class="s">'0'</i>; x &lt;= <i class="s">'9'</i>; x++)
+            <b>if</b> (a.count(x) != b.count(x)) d = x;
+        <b>if</b> (d) c = ask(<b>string</b>(<i class="s">"? 3 "</i>) + d);
+        <b>else</b> c = ask(<i class="s">"? 1 "</i> + to_string(c[0]));<i class="c">   // 13 and 31: higher-or-lower is still unused</i>
+    }
+    cout &lt;&lt; <i class="s">"! "</i> &lt;&lt; c[0] &lt;&lt; endl;
+}</pre></div></details>
+    </section>
+
+    <section class="prob" id="D">
+      <h2><b>D.</b> Welcome to Beimaral Summer Camp!</h2>
+      <p class="meta">No team solved it during the contest · trees, constructive</p>
+      <p class="task">Build a tree where every introvert (I) has at most 2 vertices within distance 2, every ambivert (A) has at most 3, and extroverts (E) don't care, or say that it is impossible.</p>
+<h3>Restating the condition</h3>
+      <p>The number of vertices within distance 2 of <var>v</var> equals the sum of the degrees of its neighbours: each neighbour counts itself and everyone behind it. So this sum must be at most 2 for I and at most 3 for A.</p>
+      <p>Take <var>n</var> ≥ 6. Then the only possible positions are:</p>
+      <ul>
+        <li>I is a leaf, and its neighbour has degree 2;</li>
+        <li>A is a leaf, and its neighbour has degree at most 3;</li>
+        <li>A has degree 2, one neighbour is a leaf and the other has degree 2.</li>
+      </ul>
+      <p>All other options give a tree with at most 5 vertices.</p>
+      <h3>Who can an extrovert host?</h3>
+      <p>It follows that every I and A hangs near some extrovert, and one extrovert can host only one of these sets:</p>
+      <figure>
+        <svg viewBox="0 0 640 128" role="img" aria-label="Four ways an extrovert can host other participants">
+          <style>line{stroke:var(--text-3);stroke-width:2}circle{stroke-width:2}.nI{fill:var(--err-bg);stroke:var(--err)}.nA{fill:var(--accent-bg);stroke:var(--accent)}.nE{fill:var(--ok-bg);stroke:var(--ok-text)}svg text{fill:var(--text);font:600 14px Inter,system-ui,sans-serif}svg .t{fill:var(--text-2);font-weight:400;font-size:13px}</style>
+          <line x1="30" y1="50" x2="85" y2="50"/><line x1="85" y1="50" x2="125" y2="50" stroke-dasharray="4 5"/><circle cx="30" cy="50" r="17" class="nI"/><text x="30" y="55" text-anchor="middle">I</text><circle cx="85" cy="50" r="17" class="nE"/><text x="85" y="55" text-anchor="middle">E</text><text x="70" y="118" text-anchor="middle" class="t">one I</text><line x1="170" y1="50" x2="225" y2="50"/><line x1="225" y1="50" x2="280" y2="50"/><line x1="280" y1="50" x2="320" y2="50" stroke-dasharray="4 5"/><circle cx="170" cy="50" r="17" class="nI"/><text x="170" y="55" text-anchor="middle">I</text><circle cx="225" cy="50" r="17" class="nA"/><text x="225" y="55" text-anchor="middle">A</text><circle cx="280" cy="50" r="17" class="nE"/><text x="280" y="55" text-anchor="middle">E</text><text x="240" y="118" text-anchor="middle" class="t">one I and one A</text><line x1="375" y1="24" x2="430" y2="50"/><line x1="375" y1="76" x2="430" y2="50"/><line x1="430" y1="50" x2="470" y2="50" stroke-dasharray="4 5"/><circle cx="375" cy="24" r="17" class="nA"/><text x="375" y="29" text-anchor="middle">A</text><circle cx="375" cy="76" r="17" class="nA"/><text x="375" y="81" text-anchor="middle">A</text><circle cx="430" cy="50" r="17" class="nE"/><text x="430" y="55" text-anchor="middle">E</text><text x="415" y="118" text-anchor="middle" class="t">two A</text><line x1="565" y1="28" x2="565" y2="78"/><line x1="520" y1="78" x2="565" y2="78" stroke-dasharray="4 5"/><line x1="565" y1="78" x2="612" y2="78" stroke-dasharray="4 5"/><circle cx="565" cy="24" r="17" class="nA"/><text x="565" y="29" text-anchor="middle">A</text><circle cx="565" cy="78" r="17" class="nE"/><text x="565" y="83" text-anchor="middle">E</text><text x="565" y="118" text-anchor="middle" class="t">one A</text>
+        </svg>
+        <figcaption>Dashed lines are the free connections to the rest of the tree.</figcaption>
+      </figure>
+      <p>The best plan is to seat ambiverts next to introverts first, because that costs nothing. Let <var>i</var>, <var>a</var>, <var>e</var> be the numbers of each type. Then <var>r</var> = max(0, <var>a</var> − <var>i</var>) ambiverts are left, and they go in pairs. The number of hosts is</p>
+      <p class="eq"><var>k</var> = <var>i</var> + ⌈<var>r</var> / 2⌉</p>
+      <h3>Connecting the hosts</h3>
+      <p>A host with one free connection can only be an end of the tree of extroverts. Two hosts can be joined directly, but three or more need a centre: one more extrovert with no guests, connected to everyone. There is one exception. If <var>r</var> is odd, one host has a single A and therefore <b>two</b> free connections. With <var>k</var> = 3 it stands in the middle, and no centre is needed.</p>
+      <p>So for <var>n</var> ≥ 6 the answer exists exactly when <var>e</var> ≥ <var>k</var> (if <var>k</var> ≤ 2, or <var>k</var> = 3 and <var>r</var> is odd) or <var>e</var> ≥ <var>k</var> + 1 (otherwise). If there are spare extroverts, one of them becomes the centre and all the others are attached to it. If there are none, the last host plays this role.</p>
+      <h3>Small trees</h3>
+      <p>For <var>n</var> ≤ 5 a path is always the best shape. Put introverts at the ends, then ambiverts, and extroverts in the middle. For <var>n</var> ≤ 3 everything works. For <var>n</var> = 4 there can be at most two introverts. For <var>n</var> = 5 there can be at most two introverts, and the middle vertex must be an extrovert.</p>
+      <p><b>Complexity:</b> O(<var>n</var>).</p>
+      <details class="code"><summary>C++ solution</summary><div><button class="btn" type="button">Copy</button><pre>#include &lt;bits/stdc++.h&gt;
+<b>using</b> <b>namespace</b> std;
+
+<b>int</b> main() {
+    ios::sync_with_stdio(<b>false</b>);
+    cin.tie(<b>nullptr</b>);
+    <b>int</b> t;
+    cin &gt;&gt; t;
+    <b>while</b> (t--) {
+        <b>int</b> n;
+        <b>string</b> s;
+        cin &gt;&gt; n &gt;&gt; s;
+        <b>vector</b>&lt;<b>int</b>&gt; I, A, E;
+        <b>for</b> (<b>int</b> v = 1; v &lt;= n; v++) (s[v - 1] == <i class="s">'I'</i> ? I : s[v - 1] == <i class="s">'A'</i> ? A : E).push_back(v);
+        <b>vector</b>&lt;<b>pair</b>&lt;<b>int</b>, <b>int</b>&gt;&gt; edges;
+        <b>bool</b> ok = <b>true</b>;
+
+        <b>if</b> (n &lt;= 5) {
+<i class="c">            // a path: the strictest participants go to the ends, the calmest to the middle</i>
+            <b>vector</b>&lt;<b>int</b>&gt; order = I, path(n);
+            order.insert(order.end(), A.begin(), A.end());
+            order.insert(order.end(), E.begin(), E.end());
+            <b>int</b> l = 0, r = n - 1;
+            <b>for</b> (<b>int</b> i = 0; i &lt; n; i++) path[i % 2 ? r-- : l++] = order[i];
+            <b>if</b> (n &gt;= 4 &amp;&amp; I.size() &gt; 2) ok = <b>false</b>;
+            <b>if</b> (n == 5 &amp;&amp; E.empty()) ok = <b>false</b>;
+            <b>for</b> (<b>int</b> i = 0; i + 1 &lt; n; i++) edges.push_back({path[i], path[i + 1]});
+        } <b>else</b> {
+            <b>int</b> i = I.size(), a = A.size(), e = E.size();
+            <b>int</b> rest = max(0, a - i);<i class="c">              // ambiverts that don't fit next to introverts</i>
+            <b>int</b> k = i + (rest + 1) / 2;<i class="c">            // extroverts that host somebody</i>
+            <b>bool</b> noHub = k &lt;= 2 || (k == 3 &amp;&amp; rest % 2 == 1);
+            ok = e &gt;= max(1, k + (noHub ? 0 : 1));
+            <b>if</b> (ok) {
+                <b>int</b> used = 0;<i class="c">                      // ambiverts already placed</i>
+                <b>for</b> (<b>int</b> j = 0; j &lt; i; j++) {
+                    <b>if</b> (used &lt; a) {
+                        edges.push_back({I[j], A[used]});
+                        edges.push_back({A[used++], E[j]});
+                    } <b>else</b> edges.push_back({I[j], E[j]});
+                }
+                <b>for</b> (<b>int</b> j = i; used &lt; a; j++)
+                    <b>for</b> (<b>int</b> c = 0; c &lt; 2 &amp;&amp; used &lt; a; c++) edges.push_back({A[used++], E[j]});
+                <b>int</b> hub = e &gt; k ? k : k - 1;<i class="c">       // a free extrovert, or the last host</i>
+                <b>for</b> (<b>int</b> j = 0; j &lt; e; j++)
+                    <b>if</b> (j != hub) edges.push_back({E[j], E[hub]});
+            }
+        }
+        <b>if</b> (!ok) { cout &lt;&lt; <i class="s">"-1\n"</i>; <b>continue</b>; }
+        <b>for</b> (<b>auto</b> [u, v] : edges) cout &lt;&lt; u &lt;&lt; <i class="s">' '</i> &lt;&lt; v &lt;&lt; <i class="s">'\n'</i>;
+    }
+}</pre></div></details>
+    </section>
+
+    <section class="prob" id="E">
+      <h2><b>E.</b> Your Ancient is Under Attack!</h2>
+      <p class="meta">Solved by 36 of 45 teams · math, implementation</p>
+      <p class="task">Beimaral plays for <var>d</var> seconds, rests for <var>y</var> hours, and repeats, starting at 00:00 tomorrow. Will he reach 100 hours by the end of the year?</p>
+<h3>The missing number</h3>
+      <p>The statement never says how much time is left, and that is the trick: the contest was held on <b>December 20</b>. Tomorrow is December 21, so there are 11 full days until the New Year:</p>
+      <p class="eq"><var>T</var> = 11 · 24 · 3600 = 950,400 seconds</p>
+      <p>If you upsolve the problem on another day, still count from December 21.</p>
+      <h3>Solution</h3>
+      <p>One cycle of playing and resting takes <var>c</var> = <var>d</var> + 3600<var>y</var> seconds. There are ⌊<var>T</var> / <var>c</var>⌋ full cycles with <var>d</var> seconds of play in each. In the last, incomplete cycle he plays min(<var>d</var>, <var>T</var> mod <var>c</var>) seconds. In total:</p>
+      <p class="eq">⌊<var>T</var> / <var>c</var>⌋ · <var>d</var> + min(<var>d</var>, <var>T</var> mod <var>c</var>)</p>
+      <p>Print <code>GG</code> if this is at least 360,000 − (3600<var>h</var> + 60<var>m</var> + <var>s</var>).</p>
+      <p>Working in seconds avoids all rounding. Use 64-bit integers to be safe.</p>
+      <p><b>Complexity:</b> O(1) per test case.</p>
+      <details class="code"><summary>C++ solution</summary><div><button class="btn" type="button">Copy</button><pre>#include &lt;bits/stdc++.h&gt;
+<b>using</b> <b>namespace</b> std;
+
+<b>int</b> main() {
+    <b>int</b> t;
+    cin &gt;&gt; t;
+    <b>const</b> <b>long</b> <b>long</b> T = 11 * 24 * 3600;<i class="c">   // December 21 00:00 -&gt; January 1 00:00</i>
+    <b>while</b> (t--) {
+        <b>long</b> <b>long</b> h, m, s, d, y;
+        cin &gt;&gt; h &gt;&gt; m &gt;&gt; s &gt;&gt; d &gt;&gt; y;
+        <b>long</b> <b>long</b> need = 100 * 3600 - (h * 3600 + m * 60 + s);
+        <b>long</b> <b>long</b> cycle = d + y * 3600;
+        <b>long</b> <b>long</b> played = T / cycle * d + min(d, T % cycle);
+        cout &lt;&lt; (played &gt;= need ? <i class="s">"GG"</i> : <i class="s">"FF"</i>) &lt;&lt; <i class="s">'\n'</i>;
+    }
+}</pre></div></details>
+    </section>
+
+    <section class="prob" id="F">
+      <h2><b>F.</b> Lost in INS</h2>
+      <p class="meta">Solved by 9 of 45 teams · functional graph, binary lifting</p>
+      <p class="task">Each zone points to one next zone. Three friends move along the arrows at the same time. Find the first minute when all three are in the same zone.</p>
+<h3>Once together, always together</h3>
+      <p>If all three are in one zone at minute <var>t</var>, they follow the same arrows and stay together forever. So the statement "they are together at minute <var>t</var>" is false up to some moment and true after it, and we can search for that moment with powers of two.</p>
+      <h3>Solution</h3>
+      <p>Precompute <code>up[k][v]</code>, the zone you reach from <var>v</var> in 2<sup><var>k</var></sup> minutes:</p>
+      <p class="eq">up[<var>k</var>][<var>v</var>] = up[<var>k</var> − 1][ up[<var>k</var> − 1][<var>v</var>] ]</p>
+      <p>For a query, go through <var>k</var> from 17 down to 0. If after 2<sup><var>k</var></sup> more minutes the friends are still not all together, make that jump and add 2<sup><var>k</var></sup> to the time. At the end they stand at the last minute before the meeting, so one more step gives the answer. If they are not together even then, print −1.</p>
+      <p>Why is it safe to stop there? After at most <var>n</var> minutes everyone is on a cycle. On a cycle the distance between friends never changes, so if they have not met by then, they never will. The jumps add up to 2<sup>18</sup> − 1 minutes, which is more than <var>n</var>.</p>
+      <p>Check the case <var>t</var> = 0 separately.</p>
+      <p><b>Complexity:</b> O((<var>n</var> + <var>q</var>) log <var>n</var>).</p>
+      <details class="code"><summary>C++ solution</summary><div><button class="btn" type="button">Copy</button><pre>#include &lt;bits/stdc++.h&gt;
+<b>using</b> <b>namespace</b> std;
+
+<b>int</b> up[18][200001];
+
+<b>int</b> main() {
+    <b>int</b> n, q;
+    scanf(<i class="s">"%d %d"</i>, &amp;n, &amp;q);
+    <b>for</b> (<b>int</b> i = 1; i &lt;= n; i++) scanf(<i class="s">"%d"</i>, &amp;up[0][i]);
+    <b>for</b> (<b>int</b> k = 1; k &lt; 18; k++)
+        <b>for</b> (<b>int</b> i = 1; i &lt;= n; i++) up[k][i] = up[k - 1][up[k - 1][i]];
+    <b>while</b> (q--) {
+        <b>int</b> a, b, c;
+        scanf(<i class="s">"%d %d %d"</i>, &amp;a, &amp;b, &amp;c);
+        <b>if</b> (a == b &amp;&amp; b == c) { puts(<i class="s">"0"</i>); <b>continue</b>; }
+        <b>int</b> t = 0;
+        <b>for</b> (<b>int</b> k = 17; k &gt;= 0; k--) {
+            <b>int</b> x = up[k][a], y = up[k][b], z = up[k][c];
+            <b>if</b> (x == y &amp;&amp; y == z) <b>continue</b>;<i class="c">     // too far, they have already met</i>
+            a = x, b = y, c = z, t += 1 &lt;&lt; k;
+        }
+        a = up[0][a], b = up[0][b], c = up[0][c];
+        printf(<i class="s">"%d\n"</i>, a == b &amp;&amp; b == c ? t + 1 : -1);
+    }
+}</pre></div></details>
+    </section>
+
+    <section class="prob" id="G">
+      <h2><b>G.</b> Endless Night at INS</h2>
+      <p class="meta">Solved by 1 of 45 teams · dynamic programming, max-plus matrices</p>
+      <p class="task">Five floors, each with a periodic list of genres of length <var>P</var>. Every minute the friends dance for 0 to 3 points or walk to a neighbouring floor. Maximise the fun over <var>T</var> ≤ 10<sup>18</sup> minutes.</p>
+<h3>One minute as a matrix</h3>
+      <p>For a small <var>T</var> this is a simple DP: the best fun for each current floor, updated minute by minute. For 10<sup>18</sup> minutes we need to use the period.</p>
+      <p>Let <var>M</var>[<var>i</var>][<var>j</var>] be the best fun over some stretch of time if we start it on floor <var>i</var> and finish on floor <var>j</var> (−∞ if impossible). Two consecutive stretches combine like a matrix product, with max instead of sum and plus instead of multiplication:</p>
+      <p class="eq">(<var>A</var> ⊗ <var>B</var>)[<var>i</var>][<var>j</var>] = max<sub><var>k</var></sub> (<var>A</var>[<var>i</var>][<var>k</var>] + <var>B</var>[<var>k</var>][<var>j</var>])</p>
+      <p>This product is associative, so fast exponentiation works.</p>
+      <h3>Solution</h3>
+      <ol>
+        <li>Go through one period minute by minute and build the matrix <var>M</var> of the whole period. On the way, save the matrix <var>R</var> of its first <var>T</var> mod <var>P</var> minutes.</li>
+        <li>Raise <var>M</var> to the power ⌊<var>T</var> / <var>P</var>⌋.</li>
+        <li>Multiply by <var>R</var>. The answer is the maximum in the row of floor 1.</li>
+      </ol>
+      <p>In one minute floor <var>j</var> can be reached only from <var>j</var> − 1, <var>j</var> and <var>j</var> + 1, so step 1 does 5 · 5 · 3 operations per minute. The answer is at most 3 · 10<sup>18</sup> and fits in a signed 64-bit integer. Be careful with −∞: skip such cells instead of adding to them.</p>
+      <p><b>Complexity:</b> O(75 · <var>P</var> + 125 · log <var>T</var>).</p>
+      <details class="code"><summary>C++ solution</summary><div><button class="btn" type="button">Copy</button><pre>#include &lt;bits/stdc++.h&gt;
+<b>using</b> <b>namespace</b> std;
+<b>typedef</b> <b>long</b> <b>long</b> ll;
+<b>typedef</b> <b>array</b>&lt;<b>array</b>&lt;ll, 5&gt;, 5&gt; Mat;
+<b>const</b> ll INF = 4e18;
+
+Mat unit() {
+    Mat m;
+    <b>for</b> (<b>auto</b>&amp; r : m) r.fill(-INF);
+    <b>for</b> (<b>int</b> i = 0; i &lt; 5; i++) m[i][i] = 0;
+    <b>return</b> m;
+}
+
+Mat mul(<b>const</b> Mat&amp; a, <b>const</b> Mat&amp; b) {
+    Mat c;
+    <b>for</b> (<b>auto</b>&amp; r : c) r.fill(-INF);
+    <b>for</b> (<b>int</b> i = 0; i &lt; 5; i++)
+        <b>for</b> (<b>int</b> k = 0; k &lt; 5; k++) <b>if</b> (a[i][k] &gt;= 0)
+            <b>for</b> (<b>int</b> j = 0; j &lt; 5; j++) <b>if</b> (b[k][j] &gt;= 0)
+                c[i][j] = max(c[i][j], a[i][k] + b[k][j]);
+    <b>return</b> c;
+}
+
+<b>int</b> main() {
+    ios::sync_with_stdio(<b>false</b>);
+    cin.tie(<b>nullptr</b>);
+    ll T;
+    cin &gt;&gt; T;
+    <b>string</b> s[5];
+    <b>for</b> (<b>auto</b>&amp; x : s) cin &gt;&gt; x;
+    <b>int</b> fun[26] = {}, P = s[0].size();
+    <b>for</b> (<b>int</b> i = 0; i &lt; 3; i++) {
+        <b>string</b> g;
+        cin &gt;&gt; g;
+        <b>for</b> (<b>char</b> ch : g) fun[ch - <i class="s">'a'</i>]++;
+    }
+<i class="c">    // m[i][j] = best fun over the minutes so far, starting on floor i, ending on floor j</i>
+    Mat m = unit(), rest = unit();
+    <b>for</b> (<b>int</b> t = 0; t &lt; P; t++) {
+        <b>if</b> (t == T % P) rest = m;
+        Mat c;
+        <b>for</b> (<b>int</b> i = 0; i &lt; 5; i++)
+            <b>for</b> (<b>int</b> j = 0; j &lt; 5; j++) {
+                ll best = m[i][j] &lt; 0 ? -INF : m[i][j] + fun[s[j][t] - <i class="s">'a'</i>];
+                <b>if</b> (j &gt; 0) best = max(best, m[i][j - 1]);
+                <b>if</b> (j &lt; 4) best = max(best, m[i][j + 1]);
+                c[i][j] = best;
+            }
+        m = c;
+    }
+    Mat res = unit();
+    <b>for</b> (ll e = T / P; e; e &gt;&gt;= 1) {
+        <b>if</b> (e &amp; 1) res = mul(res, m);
+        <b>if</b> (e &gt; 1) m = mul(m, m);
+    }
+    res = mul(res, rest);
+    cout &lt;&lt; *max_element(res[0].begin(), res[0].end()) &lt;&lt; <i class="s">'\n'</i>;
+}</pre></div></details>
+    </section>
+
+    <section class="prob" id="H">
+      <h2><b>H.</b> Prime Time</h2>
+      <p class="meta">Solved by 1 of 45 teams · offline queries, segment tree</p>
+      <p class="task">Given an array of primes, for each segment [<var>l</var>, <var>r</var>] find the prime that is not in the segment and is closest to one of its elements. If there are several, find the smallest.</p>
+<h3>Only neighbours matter</h3>
+      <p>Let <var>P</var> be the answer and <var>v</var> the closest element of the segment. If there were a prime between <var>P</var> and <var>v</var> that is not in the segment, it would be closer. So every prime between them is in the segment, and the last one before <var>P</var> is a direct neighbour of <var>P</var> in the sequence of all primes.</p>
+      <p>This means it is enough to look at pairs (<var>v</var>, <var>p</var>), where <var>v</var> is in the segment, <var>p</var> is the previous or the next prime after <var>v</var>, and <var>p</var> is not in the segment. The answer is the pair with the smallest (|<var>v</var> − <var>p</var>|, <var>p</var>).</p>
+      <p>Neighbouring primes are found by checking numbers one by one. Below 2 · 10<sup>9</sup> the gaps are short, and trial division by primes up to 45,000 is fast enough.</p>
+      <h3>From pairs to rectangles</h3>
+      <p>Take a position <var>i</var> with <var>a<sub>i</sub></var> = <var>v</var> and a neighbour <var>p</var>. Let <var>x</var> be the nearest position of <var>p</var> to the left of <var>i</var>, and <var>y</var> the nearest one to the right. The segment contains position <var>i</var> and does not contain <var>p</var> exactly when</p>
+      <p class="eq"><var>x</var> &lt; <var>l</var> ≤ <var>i</var> ≤ <var>r</var> &lt; <var>y</var></p>
+      <p>So every position gives at most two rectangles in the (<var>l</var>, <var>r</var>) plane, each with its own candidate. A query is a point, and we need the smallest candidate among the rectangles that cover it.</p>
+      <h3>Sweeping over <var>l</var></h3>
+      <p>Move <var>l</var> from <var>n</var> down to 1. When <var>l</var> = <var>i</var>, add the rectangles of position <var>i</var> to a segment tree over <var>r</var>, on the range [<var>i</var>, <var>y</var>). Each node of the tree keeps a heap of candidates. A rectangle expires when <var>l</var> ≤ <var>x</var>. Since <var>l</var> only goes down, an expired rectangle never comes back, so we can delete it lazily when it shows up at the top of a heap.</p>
+      <p>To answer a query, walk from the leaf <var>r</var> to the root and take the smallest top.</p>
+      <p><b>Complexity:</b> O((<var>n</var> + <var>q</var>) log<sup>2</sup> <var>n</var>), plus the search for neighbouring primes.</p>
+      <details class="code"><summary>C++ solution</summary><div><button class="btn" type="button">Copy</button><pre>#include &lt;bits/stdc++.h&gt;
+<b>using</b> <b>namespace</b> std;
+<b>typedef</b> <b>pair</b>&lt;<b>int</b>, <b>long</b> <b>long</b>&gt; Cand;<i class="c">               // (distance, prime)</i>
+
+<b>vector</b>&lt;<b>int</b>&gt; small;
+<b>bool</b> isPrime(<b>long</b> <b>long</b> x) {
+    <b>if</b> (x &lt; 2) <b>return</b> <b>false</b>;
+    <b>for</b> (<b>int</b> p : small) {
+        <b>if</b> ((<b>long</b> <b>long</b>)p * p &gt; x) <b>break</b>;
+        <b>if</b> (x % p == 0) <b>return</b> <b>false</b>;
+    }
+    <b>return</b> <b>true</b>;
+}
+
+<b>struct</b> Item {
+    Cand c;
+    <b>int</b> dead;<i class="c">                                    // useless once l &lt;= dead</i>
+    <b>bool</b> <b>operator</b>&lt;(<b>const</b> Item&amp; o) <b>const</b> { <b>return</b> c &gt; o.c; }<i class="c">   // min-heap</i>
+};
+
+<b>int</b> main() {
+    <b>for</b> (<b>int</b> x = 2; x &lt; 45000; x++) <b>if</b> (isPrime(x)) small.push_back(x);
+    <b>int</b> n, q;
+    scanf(<i class="s">"%d %d"</i>, &amp;n, &amp;q);
+    <b>vector</b>&lt;<b>long</b> <b>long</b>&gt; a(n + 1);
+    <b>for</b> (<b>int</b> i = 1; i &lt;= n; i++) scanf(<i class="s">"%lld"</i>, &amp;a[i]);
+    <b>vector</b>&lt;<b>long</b> <b>long</b>&gt; vals(a.begin() + 1, a.end());
+    sort(vals.begin(), vals.end());
+    vals.erase(unique(vals.begin(), vals.end()), vals.end());
+    <b>int</b> m = vals.size();
+    <b>auto</b> id = [&amp;](<b>long</b> <b>long</b> x) {
+        <b>int</b> k = lower_bound(vals.begin(), vals.end(), x) - vals.begin();
+        <b>return</b> k &lt; m &amp;&amp; vals[k] == x ? k : -1;
+    };
+<i class="c">    // neighbours of every value in the sequence of all primes</i>
+    <b>vector</b>&lt;<b>array</b>&lt;<b>long</b> <b>long</b>, 2&gt;&gt; nb(m);
+    <b>vector</b>&lt;<b>array</b>&lt;<b>int</b>, 2&gt;&gt; nbId(m);
+    <b>for</b> (<b>int</b> k = 0; k &lt; m; k++) {
+        <b>long</b> <b>long</b> x = vals[k] - 1, y = vals[k] + 1;
+        <b>while</b> (x &gt; 1 &amp;&amp; !isPrime(x)) x--;
+        <b>while</b> (!isPrime(y)) y++;
+        nb[k] = {x &gt; 1 ? x : 0, y};
+        nbId[k] = {x &gt; 1 ? id(x) : -1, id(y)};
+    }
+<i class="c">    // for position i and side s, the pair is valid for prv &lt; l &lt;= i &lt;= r &lt; nxt</i>
+    <b>vector</b>&lt;<b>array</b>&lt;<b>int</b>, 2&gt;&gt; prv(n + 1), nxt(n + 1);
+    <b>vector</b>&lt;<b>int</b>&gt; pos(n + 1), last(m, 0);
+    <b>for</b> (<b>int</b> i = 1; i &lt;= n; i++) {
+        pos[i] = id(a[i]);
+        last[pos[i]] = i;
+        <b>for</b> (<b>int</b> s = 0; s &lt; 2; s++) prv[i][s] = nbId[pos[i]][s] &lt; 0 ? 0 : last[nbId[pos[i]][s]];
+    }
+    last.assign(m, n + 1);
+    <b>for</b> (<b>int</b> i = n; i &gt;= 1; i--) {
+        last[pos[i]] = i;
+        <b>for</b> (<b>int</b> s = 0; s &lt; 2; s++) nxt[i][s] = nbId[pos[i]][s] &lt; 0 ? n + 1 : last[nbId[pos[i]][s]];
+    }
+    <b>vector</b>&lt;<b>vector</b>&lt;<b>pair</b>&lt;<b>int</b>, <b>int</b>&gt;&gt;&gt; ask(n + 1);
+    <b>for</b> (<b>int</b> i = 0; i &lt; q; i++) {
+        <b>int</b> l, r;
+        scanf(<i class="s">"%d %d"</i>, &amp;l, &amp;r);
+        ask[l].push_back({r, i});
+    }
+    <b>vector</b>&lt;<b>long</b> <b>long</b>&gt; ans(q);
+    <b>vector</b>&lt;<b>priority_queue</b>&lt;Item&gt;&gt; tree(2 * (n + 1));
+    <b>int</b> N = n + 1;
+    <b>for</b> (<b>int</b> l = n; l &gt;= 1; l--) {
+        <b>for</b> (<b>int</b> s = 0; s &lt; 2; s++) {
+            <b>long</b> <b>long</b> p = nb[pos[l]][s];
+            <b>if</b> (!p) <b>continue</b>;<i class="c">                    // there is no prime below 2</i>
+            Item it = {{(<b>int</b>)llabs(a[l] - p), p}, prv[l][s]};
+            <b>for</b> (<b>int</b> x = l + N, y = nxt[l][s] + N; x &lt; y; x /= 2, y /= 2) {<i class="c">   // r in [l, nxt)</i>
+                <b>if</b> (x &amp; 1) tree[x++].push(it);
+                <b>if</b> (y &amp; 1) tree[--y].push(it);
+            }
+        }
+        <b>for</b> (<b>auto</b> [r, i] : ask[l]) {
+            Cand best = {INT_MAX, 0};
+            <b>for</b> (<b>int</b> v = r + N; v &gt;= 1; v /= 2) {
+                <b>while</b> (!tree[v].empty() &amp;&amp; tree[v].top().dead &gt;= l) tree[v].pop();
+                <b>if</b> (!tree[v].empty()) best = min(best, tree[v].top().c);
+            }
+            ans[i] = best.second;
+        }
+    }
+    <b>for</b> (<b>long</b> <b>long</b> x : ans) printf(<i class="s">"%lld\n"</i>, x);
+}</pre></div></details>
+    </section>
+
+    <section class="prob" id="I">
+      <h2><b>I.</b> Two Companies</h2>
+      <p class="meta">Solved by 1 of 45 teams · DSU, square root decomposition</p>
+      <p class="task">Every road belongs to a company. For each query (<var>x</var>, <var>y</var>), count the connected components if only the roads of these two companies remain.</p>
+<h3>The idea</h3>
+      <p>For one company the answer is easy: <var>n</var> minus the number of edges in its spanning forest. So first leave only the spanning forest of each company, since other roads never change anything.</p>
+      <p>For a pair, take the components of the bigger company as they are, and add the roads of the <b>smaller</b> one with a DSU. Each successful union makes one region fewer.</p>
+      <h3>Why it is fast</h3>
+      <p>Compute equal pairs only once. Then the total work is the sum of min(|<var>x</var>|, |<var>y</var>|) over different pairs. Take any threshold <var>B</var>:</p>
+      <ul>
+        <li>pairs where the smaller company has at most <var>B</var> roads cost at most <var>q</var> · <var>B</var>;</li>
+        <li>if both companies have more than <var>B</var> roads, there are at most <var>m</var> / <var>B</var> choices for the bigger one, and for each of them all smaller companies together have at most <var>m</var> roads. This is at most <var>m</var><sup>2</sup> / <var>B</var>.</li>
+      </ul>
+      <p>With <var>B</var> = <var>m</var> / √<var>q</var> both parts are <var>m</var>√<var>q</var>, about 9 · 10<sup>7</sup> simple steps in the worst case.</p>
+      <h3>Implementation</h3>
+      <p>Group the queries by the bigger company. For each such company, build its components once and write the component number of every vertex into an array. For each smaller company, run a DSU on these numbers. After that, reset only the cells you touched. Resetting the whole array every time would take O(<var>n</var>) per query, which is too slow.</p>
+      <p><b>Complexity:</b> O(<var>m</var>√<var>q</var> · α(<var>n</var>) + <var>q</var> log <var>q</var>).</p>
+      <details class="code"><summary>C++ solution</summary><div><button class="btn" type="button">Copy</button><pre>#include &lt;bits/stdc++.h&gt;
+<b>using</b> <b>namespace</b> std;
+
+<b>vector</b>&lt;<b>int</b>&gt; p;
+<b>int</b> find(<b>int</b> v) {
+    <b>while</b> (p[v] != v) v = p[v] = p[p[v]];
+    <b>return</b> v;
+}
+<b>bool</b> unite(<b>int</b> a, <b>int</b> b) {
+    a = find(a), b = find(b);
+    <b>if</b> (a == b) <b>return</b> <b>false</b>;
+    p[a] = b;
+    <b>return</b> <b>true</b>;
+}
+
+<b>int</b> main() {
+    <b>int</b> t;
+    scanf(<i class="s">"%d"</i>, &amp;t);
+    <b>while</b> (t--) {
+        <b>int</b> n, m, q;
+        scanf(<i class="s">"%d %d %d"</i>, &amp;n, &amp;m, &amp;q);
+        p.resize(n + 1);
+        iota(p.begin(), p.end(), 0);
+        <b>vector</b>&lt;<b>vector</b>&lt;<b>pair</b>&lt;<b>int</b>, <b>int</b>&gt;&gt;&gt; e(m + 1);<i class="c">   // roads of each company</i>
+        <b>for</b> (<b>int</b> i = 0; i &lt; m; i++) {
+            <b>int</b> u, v, c;
+            scanf(<i class="s">"%d %d %d"</i>, &amp;u, &amp;v, &amp;c);
+            e[c].push_back({u, v});
+        }
+<i class="c">        // leave only a spanning forest of every company</i>
+        <b>for</b> (<b>auto</b>&amp; list : e) {
+            <b>vector</b>&lt;<b>pair</b>&lt;<b>int</b>, <b>int</b>&gt;&gt; forest;
+            <b>for</b> (<b>auto</b> [u, v] : list) <b>if</b> (unite(u, v)) forest.push_back({u, v});
+            <b>for</b> (<b>auto</b> [u, v] : list) p[u] = u, p[v] = v;
+            list = forest;
+        }
+        <b>vector</b>&lt;<b>int</b>&gt; ans(q);
+        <b>vector</b>&lt;<b>vector</b>&lt;<b>array</b>&lt;<b>int</b>, 2&gt;&gt;&gt; ask(m + 1);<i class="c">  // big company -&gt; (small company, query)</i>
+        <b>for</b> (<b>int</b> i = 0; i &lt; q; i++) {
+            <b>int</b> x, y;
+            scanf(<i class="s">"%d %d"</i>, &amp;x, &amp;y);
+            <b>if</b> (make_pair(e[x].size(), x) &lt; make_pair(e[y].size(), y)) swap(x, y);
+            <b>if</b> (x == y) ans[i] = n - e[x].size();
+            <b>else</b> ask[x].push_back({y, i});
+        }
+        <b>vector</b>&lt;<b>int</b>&gt; comp(n + 1);
+        iota(comp.begin(), comp.end(), 0);
+        <b>for</b> (<b>int</b> x = 1; x &lt;= m; x++) {
+            <b>if</b> (ask[x].empty()) <b>continue</b>;
+            sort(ask[x].begin(), ask[x].end());
+            <b>for</b> (<b>auto</b> [u, v] : e[x]) unite(u, v);
+            <b>for</b> (<b>auto</b> [u, v] : e[x]) comp[u] = find(u), comp[v] = find(v);
+            <b>for</b> (<b>auto</b> [u, v] : e[x]) p[u] = u, p[v] = v;
+            <b>int</b> last = 0, regions = 0;
+            <b>for</b> (<b>auto</b> [y, id] : ask[x]) {
+                <b>if</b> (y != last) {<i class="c">                   // equal pairs are computed once</i>
+                    last = y;
+                    regions = n - e[x].size();
+                    <b>for</b> (<b>auto</b> [u, v] : e[y]) regions -= unite(comp[u], comp[v]);
+                    <b>for</b> (<b>auto</b> [u, v] : e[y]) p[comp[u]] = comp[u], p[comp[v]] = comp[v];
+                }
+                ans[id] = regions;
+            }
+            <b>for</b> (<b>auto</b> [u, v] : e[x]) comp[u] = u, comp[v] = v;
+        }
+        <b>for</b> (<b>int</b> x : ans) printf(<i class="s">"%d\n"</i>, x);
+    }
+}</pre></div></details>
+    </section>
+
+    <section class="prob" id="J">
+      <h2><b>J.</b> And New!</h2>
+      <p class="meta">Solved by 26 of 45 teams · recursion</p>
+      <p class="task">A match has at most <var>n</var> ≤ 14 games and stops as soon as the winner is known. Count the possible sequences of results.</p>
+<h3>Solution</h3>
+      <p>Only two things matter: the lead (Gukesh's points minus Sindarov's) and the number of games left. A win changes the lead by 1, and a draw does not change it.</p>
+      <p>The winner is known when the player behind can't catch up even by winning every remaining game, that is, when |lead| &gt; left. If |lead| = left, the score can still become equal, so the match goes on. This gives a direct recursion:</p>
+      <ul>
+        <li>if no games are left or |lead| &gt; left, this is one finished history;</li>
+        <li>otherwise, add up the answers for a win, a draw and a loss.</li>
+      </ul>
+      <p>There are at most 3<sup>14</sup> ≈ 4.8 million sequences, so it runs instantly even without memoization. For <var>n</var> = 14 the answer is 2,342,761.</p>
+      <p>A common mistake is to stop at |lead| ≥ left. The sample with <var>n</var> = 3 and the answer 23 catches it.</p>
+      <details class="code"><summary>C++ solution</summary><div><button class="btn" type="button">Copy</button><pre>#include &lt;bits/stdc++.h&gt;
+<b>using</b> <b>namespace</b> std;
+
+<i class="c">// lead = Gukesh's points minus Sindarov's points, left = games not played yet</i>
+<b>long</b> <b>long</b> histories(<b>int</b> lead, <b>int</b> left) {
+    <b>if</b> (left == 0 || abs(lead) &gt; left) <b>return</b> 1;
+    <b>return</b> histories(lead + 1, left - 1) + histories(lead, left - 1) + histories(lead - 1, left - 1);
+}
+
+<b>int</b> main() {
+    <b>int</b> n;
+    cin &gt;&gt; n;
+    cout &lt;&lt; histories(0, n) &lt;&lt; endl;
+}</pre></div></details>
+    </section>
+
+    <section class="prob" id="K">
+      <h2><b>K.</b> 3</h2>
+      <p class="meta">Solved by 42 of 45 teams · guess the statement</p>
+      <p class="task">The statement has only an input format, <var>n</var> from 1 to 2, and one example: for 1 the output is "Nazarbayev".</p>
+<h3>Solution</h3>
+      <p>Nursultan Nazarbayev was the first President of Kazakhstan. So we need to print the surname of the <var>n</var>-th president, and for <var>n</var> = 2 it is Kassym-Jomart Tokayev:</p>
+      <ul>
+        <li><var>n</var> = 1: <code>Nazarbayev</code></li>
+        <li><var>n</var> = 2: <code>Tokayev</code></li>
+      </ul>
+      <p>The spelling has to match, and the example hints at the usual English one.</p>
+      <details class="code"><summary>C++ solution</summary><div><button class="btn" type="button">Copy</button><pre>#include &lt;bits/stdc++.h&gt;
+<b>using</b> <b>namespace</b> std;
+
+<b>int</b> main() {
+    <b>int</b> n;
+    cin &gt;&gt; n;
+    cout &lt;&lt; (n == 1 ? <i class="s">"Nazarbayev"</i> : <i class="s">"Tokayev"</i>) &lt;&lt; endl;
+}</pre></div></details>
+    </section>
+
+    <section class="prob" id="L">
+      <h2><b>L.</b> Tap Out</h2>
+      <p class="meta">No team solved it during the contest · bitmask DP</p>
+      <p class="task">In a knockout tournament for <var>n</var> ≤ 16 players, the winner of a match keeps the strength <var>a</var> − <var>b</var>. Can the bracket be arranged so that Beimaral, who also wins every draw, wins the tournament?</p>
+<h3>What Beimaral needs</h3>
+      <p>With 16 players he meets one player, then the winner of a group of 2, then of a group of 4, then of a group of 8. Each time he loses as much strength as his opponent has. He wins draws, so he wins the tournament exactly when the total strength of his opponents is at most <var>s</var><sub>1</sub>.</p>
+      <p>So we split the other 15 players into groups of 1, 2, 4 and 8, and we want the <b>smallest possible sum</b> of the strengths of the group winners. The groups don't affect each other, so for each group we only need the smallest strength its winner can have.</p>
+      <h3>The weakest winner of a group</h3>
+      <p>If the two halves of a group send winners with strengths <var>x</var> and <var>y</var>, the result is |<var>x</var> − <var>y</var>|. To make it small, the halves should be close to each other, not small on their own. So for the halves we need <b>all</b> possible values, not just the smallest.</p>
+      <p>There are few of them. A group of 1 has one value, a group of 2 has one, and a group of 4 has at most three, because there are three ways to split it into pairs. For a group of 8 there are 35 ways to split it into halves and at most 3 · 3 pairs of values for each. There are 6435 groups of 8, so this is about 2 million operations per tournament.</p>
+      <h3>Putting it together</h3>
+      <p>Let need[<var>S</var>] be the smallest total strength of Beimaral's opponents if the set <var>S</var> is his side of the bracket so far, where |<var>S</var>| is 1, 3, 7 or 15. To get it, choose which part of <var>S</var> was the last group:</p>
+      <p class="eq">need[<var>S</var>] = min<sub><var>A</var> ⊂ <var>S</var></sub> (need[<var>S</var> \ <var>A</var>] + best[<var>A</var>])</p>
+      <p>The answer is YES if need of all the other players is at most <var>s</var><sub>1</sub>. The sum of <var>n</var> is at most 2000, so there are at most 125 tournaments with 16 players, and everything fits easily.</p>
+      <details class="code"><summary>C++ solution</summary><div><button class="btn" type="button">Copy</button><pre>#include &lt;bits/stdc++.h&gt;
+<b>using</b> <b>namespace</b> std;
+
+<b>int</b> main() {
+    <b>int</b> t;
+    scanf(<i class="s">"%d"</i>, &amp;t);
+    <b>while</b> (t--) {
+        <b>int</b> n, me;
+        scanf(<i class="s">"%d %d"</i>, &amp;n, &amp;me);
+        <b>int</b> k = n - 1, full = (1 &lt;&lt; k) - 1;
+        <b>vector</b>&lt;<b>int</b>&gt; s(k);
+        <b>for</b> (<b>int</b>&amp; x : s) scanf(<i class="s">"%d"</i>, &amp;x);
+
+<i class="c">        // val[S] = every strength the winner of the group S can have (|S| = 1, 2, 4)</i>
+<i class="c">        // best[S] = the smallest strength the winner can have (|S| = 1, 2, 4, 8)</i>
+        <b>const</b> <b>long</b> <b>long</b> INF = 1e18;
+        <b>vector</b>&lt;<b>vector</b>&lt;<b>int</b>&gt;&gt; val(1 &lt;&lt; k);
+        <b>vector</b>&lt;<b>long</b> <b>long</b>&gt; best(1 &lt;&lt; k, INF);
+        <b>vector</b>&lt;<b>vector</b>&lt;<b>int</b>&gt;&gt; bySize(16);
+        <b>for</b> (<b>int</b> S = 1; S &lt;= full; S++) bySize[__builtin_popcount(S)].push_back(S);
+        <b>for</b> (<b>int</b> i = 0; i &lt; k; i++) val[1 &lt;&lt; i] = {s[i]}, best[1 &lt;&lt; i] = s[i];
+        <b>for</b> (<b>int</b> size = 2; size &lt; n; size *= 2)
+            <b>for</b> (<b>int</b> S : bySize[size]) {
+                <b>int</b> low = S &amp; -S;
+                <b>long</b> <b>long</b> mn = INF;
+                <b>for</b> (<b>int</b> A = (S - 1) &amp; S; A; A = (A - 1) &amp; S) {
+                    <b>if</b> (!(A &amp; low) || __builtin_popcount(A) != size / 2) <b>continue</b>;
+                    <b>for</b> (<b>int</b> x : val[A])
+                        <b>for</b> (<b>int</b> y : val[S ^ A]) {
+                            mn = min(mn, (<b>long</b> <b>long</b>)abs(x - y));
+                            <b>if</b> (size &lt; 8) val[S].push_back(abs(x - y));
+                        }
+                }
+                best[S] = mn;
+            }
+
+<i class="c">        // need[S] = the least total strength Beimaral spends on the first rounds</i>
+<i class="c">        // if exactly the participants of S were his side of the bracket so far</i>
+        <b>vector</b>&lt;<b>long</b> <b>long</b>&gt; need(1 &lt;&lt; k, INF);
+        need[0] = 0;
+        <b>for</b> (<b>int</b> size = 1; size &lt; n; size *= 2)
+            <b>for</b> (<b>int</b> S : bySize[2 * size - 1])
+                <b>for</b> (<b>int</b> A = S; A; A = (A - 1) &amp; S)
+                    <b>if</b> (__builtin_popcount(A) == size)
+                        need[S] = min(need[S], need[S ^ A] + best[A]);
+        puts(need[full] &lt;= me ? <i class="s">"YES"</i> : <i class="s">"NO"</i>);
+    }
+}</pre></div></details>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <span>Beimaral Cup 2026 · third edition</span>
+      <span>Questions? <a href="https://t.me/not1deal" target="_blank" rel="noopener">@not1deal</a> · News: <a href="https://t.me/sduacm" target="_blank" rel="noopener">@sduacm</a></span>
+    </div>
+  </footer>
+
+  <script>
+    document.querySelectorAll(".code button").forEach((b) => b.addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(b.nextElementSibling.textContent); b.textContent = "Copied"; }
+      catch { b.textContent = "Couldn't copy"; }
+      setTimeout(() => (b.textContent = "Copy"), 1600);
+    }));
+  </script>
+</body>
+</html>

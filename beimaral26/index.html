@@ -17,8 +17,8 @@
         <a class="nav-hide-sm" href="#sponsors">Sponsors</a>
         <a class="nav-hide-sm" href="#faq">FAQ</a>
         <a href="/beimaral26/teams/">Teams</a>
-        <a href="/beimaral26/live/">Live</a>
-        <a class="nav-cta" href="/beimaral26/register/">Register</a>
+        <a href="/beimaral26/results/">Results</a>
+        <a href="/beimaral26/editorial/">Editorial</a>
       </nav>
     </div>
   </header>
@@ -40,7 +40,8 @@
           <span><b id="deadline-left">Registration closes Friday, December 18</b><span class="deadline-sep"> · </span><span class="deadline-date" id="deadline-date">Dec 18, 12:00 Almaty time</span></span>
         </div>
         <div class="actions">
-          <a class="btn btn-primary" href="/beimaral26/register/">Register your team</a>
+          <a class="btn btn-primary" href="/beimaral26/results/">See the results</a>
+          <a class="btn" href="/beimaral26/editorial/">Read the editorial</a>
           <a class="btn" href="/beimaral26/teams/">View teams <span class="btn-count" id="team-count" hidden></span></a>
         </div>
       </div>
@@ -183,7 +184,7 @@
         if (ms <= 0) {
           box.classList.add("deadline-closed");
           left.textContent = "Registration is closed";
-          document.getElementById("deadline-date").textContent = "See you on December 20";
+          document.getElementById("deadline-date").textContent = "Thanks for taking part!";
           document.querySelectorAll('a[href="/beimaral26/register/"].btn').forEach((a) => (a.hidden = true));
           return;
         }
