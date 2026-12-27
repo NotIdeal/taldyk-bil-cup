@@ -41,6 +41,10 @@
     .steps .full summary { font-weight: 600; }
     .steps .in { padding: 4px 18px 10px; max-width: 756px; }
     .steps .in > h3:first-child { margin-top: 6px; }
+    .warn { margin: 22px 0; padding: 16px 18px 6px; border: 1px solid rgba(220, 60, 50, 0.28); border-radius: 12px; background: rgba(220, 60, 50, 0.08); }
+    .warn h3 { margin-top: 0; }
+    .warn .cmp { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; }
+    .warn .cmp p { margin-bottom: 6px; }
     .code div { position: relative; border-top: 1px solid var(--border); }
     .code pre { margin: 0; padding: 16px 18px; overflow-x: auto; font: 500 13px/1.6 "JetBrains Mono", ui-monospace, monospace; tab-size: 4; font-variant-ligatures: none; }
     .code pre b { font-weight: 500; color: var(--accent); }
@@ -48,7 +52,7 @@
     .code pre .c { color: var(--text-3); }
     .code pre .s { color: var(--ok-text); }
     .code button { position: absolute; top: 10px; right: 10px; height: 32px; padding: 0 12px; font-size: 13px; }
-    @media (max-width: 640px) { .toc { grid-template-columns: 1fr; } .upsolve .btn { width: 100%; } .code button { position: static; margin: 12px 0 0 18px; } }
+    @media (max-width: 640px) { .toc { grid-template-columns: 1fr; } .warn .cmp { grid-template-columns: 1fr; } .upsolve .btn { width: 100%; } .code button { position: static; margin: 12px 0 0 18px; } }
   </style>
 </head>
 <body>
@@ -189,7 +193,9 @@
 }
 
 <b>int</b> main() {
-<i class="c">    // good[k] = all prime-free numbers with exactly k digits, in increasing order</i>
+    ios::sync_with_stdio(<b>false</b>);
+    cin.tie(<b>nullptr</b>);
+<i class="c">    // cur = all prime-free numbers with exactly len digits, in increasing order</i>
     <b>vector</b>&lt;<b>int</b>&gt; all, cur = {1, 4, 6, 8, 9};
     <b>for</b> (<b>int</b> len = 1; len &lt;= 9; len++) {
         all.insert(all.end(), cur.begin(), cur.end());
@@ -212,11 +218,11 @@
     all.push_back(1000000000);
 
     <b>int</b> q;
-    scanf(<i class="s">"%d"</i>, &amp;q);
+    cin &gt;&gt; q;
     <b>while</b> (q--) {
         <b>int</b> n;
-        scanf(<i class="s">"%d"</i>, &amp;n);
-        printf(<i class="s">"%d\n"</i>, <b>int</b>(upper_bound(all.begin(), all.end(), n) - all.begin()));
+        cin &gt;&gt; n;
+        cout &lt;&lt; upper_bound(all.begin(), all.end(), n) - all.begin() &lt;&lt; <i class="s">'\n'</i>;
     }
 }</pre></div></details>
       </div>
@@ -389,11 +395,10 @@
     <section class="prob" id="E">
       <h2><b>E.</b> Your Ancient is Under Attack!</h2>
       <p class="meta">Author: <a href="https://codeforces.com/profile/NotIdeal" target="_blank" rel="noopener">Beigut Beisenkhan</a> · Solved by 36 of 45 teams</p>
-      <p class="task">Beimaral plays for <var>d</var> seconds, rests for <var>y</var> hours, and repeats, starting at 00:00 tomorrow. Will he reach 100 hours by the end of the year?</p>
+      <p class="task">Beimaral plays for <var>d</var> seconds, rests for <var>y</var> hours, and repeats, starting at 00:00 tomorrow. Will he reach 100 hours by the end of the year? <b>The contest was held on December 20, so "tomorrow" is December 21.</b></p>
       <div class="steps">
-        <details><summary>Hint 1</summary><div class="in"><p>Something needed for the answer is missing from the input. What is it?</p></div></details>
-        <details><summary>Hint 2</summary><div class="in"><p>"Tomorrow" and "the end of this year" depend on today. When was the contest held?</p></div></details>
-        <details><summary>Hint 3</summary><div class="in"><p>Count the full cycles of playing and resting, then handle the last incomplete one.</p></div></details>
+        <details><summary>Hint 1</summary><div class="in"><p>The input doesn't say how much time is left. How many seconds are there from the start of December 21 to the New Year?</p></div></details>
+        <details><summary>Hint 2</summary><div class="in"><p>Count the full cycles of playing and resting, then handle the last incomplete one.</p></div></details>
         <details><summary>What to know</summary><div class="in"><ul><li>Working with time in seconds</li><li>Division with remainder</li></ul></div></details>
         <details class="full"><summary>Solution</summary><div class="in">
       <h3>How to come up with it</h3>
@@ -401,7 +406,7 @@
       <p>The first sample helps to check the idea: Beimaral needs 69 more hours and plays 12 hours a day, so the answer GG is possible only if at least 6 days are left.</p>
       <p>The rest is a periodic process. We can't simulate it second by second for 10<sup>4</sup> tests, but all full cycles are the same, so we multiply them and look separately at the tail.</p>
       <h3>The missing number</h3>
-      <p>The statement never says how much time is left, and that is the trick: the contest was held on <b>December 20</b>. Tomorrow is December 21, so there are 11 full days until the New Year:</p>
+      <p>The statement never says how much time is left, and that is the trick: the contest was held on <b>December 20</b>. So "tomorrow" is December 21, and Beimaral starts playing at 00:00 that day. From December 21 to December 31 there are 11 full days:</p>
       <p class="eq"><var>T</var> = 11 · 24 · 3600 = 950,400 seconds</p>
       <p>If you upsolve the problem on another day, still count from December 21.</p>
       <h3>Step by step</h3>
@@ -460,15 +465,17 @@
 <b>int</b> up[18][200001];
 
 <b>int</b> main() {
+    ios::sync_with_stdio(<b>false</b>);
+    cin.tie(<b>nullptr</b>);
     <b>int</b> n, q;
-    scanf(<i class="s">"%d %d"</i>, &amp;n, &amp;q);
-    <b>for</b> (<b>int</b> i = 1; i &lt;= n; i++) scanf(<i class="s">"%d"</i>, &amp;up[0][i]);
+    cin &gt;&gt; n &gt;&gt; q;
+    <b>for</b> (<b>int</b> i = 1; i &lt;= n; i++) cin &gt;&gt; up[0][i];
     <b>for</b> (<b>int</b> k = 1; k &lt; 18; k++)
         <b>for</b> (<b>int</b> i = 1; i &lt;= n; i++) up[k][i] = up[k - 1][up[k - 1][i]];
     <b>while</b> (q--) {
         <b>int</b> a, b, c;
-        scanf(<i class="s">"%d %d %d"</i>, &amp;a, &amp;b, &amp;c);
-        <b>if</b> (a == b &amp;&amp; b == c) { puts(<i class="s">"0"</i>); <b>continue</b>; }
+        cin &gt;&gt; a &gt;&gt; b &gt;&gt; c;
+        <b>if</b> (a == b &amp;&amp; b == c) { cout &lt;&lt; <i class="s">"0\n"</i>; <b>continue</b>; }
         <b>int</b> t = 0;
         <b>for</b> (<b>int</b> k = 17; k &gt;= 0; k--) {
             <b>int</b> x = up[k][a], y = up[k][b], z = up[k][c];
@@ -476,7 +483,7 @@
             a = x, b = y, c = z, t += 1 &lt;&lt; k;
         }
         a = up[0][a], b = up[0][b], c = up[0][c];
-        printf(<i class="s">"%d\n"</i>, a == b &amp;&amp; b == c ? t + 1 : -1);
+        cout &lt;&lt; (a == b &amp;&amp; b == c ? t + 1 : -1) &lt;&lt; <i class="s">'\n'</i>;
     }
 }</pre></div></details>
       </div>
@@ -619,11 +626,13 @@ Mat mul(<b>const</b> Mat&amp; a, <b>const</b> Mat&amp; b) {
 };
 
 <b>int</b> main() {
+    ios::sync_with_stdio(<b>false</b>);
+    cin.tie(<b>nullptr</b>);
     <b>for</b> (<b>int</b> x = 2; x &lt; 45000; x++) <b>if</b> (isPrime(x)) small.push_back(x);
     <b>int</b> n, q;
-    scanf(<i class="s">"%d %d"</i>, &amp;n, &amp;q);
+    cin &gt;&gt; n &gt;&gt; q;
     <b>vector</b>&lt;<b>long</b> <b>long</b>&gt; a(n + 1);
-    <b>for</b> (<b>int</b> i = 1; i &lt;= n; i++) scanf(<i class="s">"%lld"</i>, &amp;a[i]);
+    <b>for</b> (<b>int</b> i = 1; i &lt;= n; i++) cin &gt;&gt; a[i];
     <b>vector</b>&lt;<b>long</b> <b>long</b>&gt; vals(a.begin() + 1, a.end());
     sort(vals.begin(), vals.end());
     vals.erase(unique(vals.begin(), vals.end()), vals.end());
@@ -658,7 +667,7 @@ Mat mul(<b>const</b> Mat&amp; a, <b>const</b> Mat&amp; b) {
     <b>vector</b>&lt;<b>vector</b>&lt;<b>pair</b>&lt;<b>int</b>, <b>int</b>&gt;&gt;&gt; ask(n + 1);
     <b>for</b> (<b>int</b> i = 0; i &lt; q; i++) {
         <b>int</b> l, r;
-        scanf(<i class="s">"%d %d"</i>, &amp;l, &amp;r);
+        cin &gt;&gt; l &gt;&gt; r;
         ask[l].push_back({r, i});
     }
     <b>vector</b>&lt;<b>long</b> <b>long</b>&gt; ans(q);
@@ -683,7 +692,7 @@ Mat mul(<b>const</b> Mat&amp; a, <b>const</b> Mat&amp; b) {
             ans[i] = best.second;
         }
     }
-    <b>for</b> (<b>long</b> <b>long</b> x : ans) printf(<i class="s">"%lld\n"</i>, x);
+    <b>for</b> (<b>long</b> <b>long</b> x : ans) cout &lt;&lt; x &lt;&lt; <i class="s">'\n'</i>;
 }</pre></div></details>
       </div>
     </section>
@@ -732,17 +741,19 @@ Mat mul(<b>const</b> Mat&amp; a, <b>const</b> Mat&amp; b) {
 }
 
 <b>int</b> main() {
+    ios::sync_with_stdio(<b>false</b>);
+    cin.tie(<b>nullptr</b>);
     <b>int</b> t;
-    scanf(<i class="s">"%d"</i>, &amp;t);
+    cin &gt;&gt; t;
     <b>while</b> (t--) {
         <b>int</b> n, m, q;
-        scanf(<i class="s">"%d %d %d"</i>, &amp;n, &amp;m, &amp;q);
+        cin &gt;&gt; n &gt;&gt; m &gt;&gt; q;
         p.resize(n + 1);
         iota(p.begin(), p.end(), 0);
         <b>vector</b>&lt;<b>vector</b>&lt;<b>pair</b>&lt;<b>int</b>, <b>int</b>&gt;&gt;&gt; e(m + 1);<i class="c">   // roads of each company</i>
         <b>for</b> (<b>int</b> i = 0; i &lt; m; i++) {
             <b>int</b> u, v, c;
-            scanf(<i class="s">"%d %d %d"</i>, &amp;u, &amp;v, &amp;c);
+            cin &gt;&gt; u &gt;&gt; v &gt;&gt; c;
             e[c].push_back({u, v});
         }
 <i class="c">        // leave only a spanning forest of every company</i>
@@ -756,7 +767,7 @@ Mat mul(<b>const</b> Mat&amp; a, <b>const</b> Mat&amp; b) {
         <b>vector</b>&lt;<b>vector</b>&lt;<b>array</b>&lt;<b>int</b>, 2&gt;&gt;&gt; ask(m + 1);<i class="c">  // big company -&gt; (small company, query)</i>
         <b>for</b> (<b>int</b> i = 0; i &lt; q; i++) {
             <b>int</b> x, y;
-            scanf(<i class="s">"%d %d"</i>, &amp;x, &amp;y);
+            cin &gt;&gt; x &gt;&gt; y;
             <b>if</b> (make_pair(e[x].size(), x) &lt; make_pair(e[y].size(), y)) swap(x, y);
             <b>if</b> (x == y) ans[i] = n - e[x].size();
             <b>else</b> ask[x].push_back({y, i});
@@ -781,7 +792,7 @@ Mat mul(<b>const</b> Mat&amp; a, <b>const</b> Mat&amp; b) {
             }
             <b>for</b> (<b>auto</b> [u, v] : e[x]) comp[u] = u, comp[v] = v;
         }
-        <b>for</b> (<b>int</b> x : ans) printf(<i class="s">"%d\n"</i>, x);
+        <b>for</b> (<b>int</b> x : ans) cout &lt;&lt; x &lt;&lt; <i class="s">'\n'</i>;
     }
 }</pre></div></details>
       </div>
@@ -833,19 +844,10 @@ Mat mul(<b>const</b> Mat&amp; a, <b>const</b> Mat&amp; b) {
       <p class="meta">Author: <a href="https://codeforces.com/profile/NotIdeal" target="_blank" rel="noopener">Beigut Beisenkhan</a> · Solved by 42 of 45 teams</p>
       <p class="task">The statement has only an input format, <var>n</var> from 1 to 2, and one example: for 1 the output is "Nazarbayev".</p>
       <div class="steps">
-        <details><summary>Hint 1</summary><div class="in"><p>There is no statement, so the sample is all you have. Who is Nazarbayev?</p></div></details>
-        <details><summary>Hint 2</summary><div class="in"><p>He was the first. What does <var>n</var> = 2 mean then?</p></div></details>
-        <details><summary>What to know</summary><div class="in"><ul><li>General knowledge</li><li>Reading samples carefully</li></ul></div></details>
         <details class="full"><summary>Solution</summary><div class="in">
-      <h3>How to come up with it</h3>
-      <p>The input has only two possible values, and the sample gives away one of them. So the task is to find a numbered list where Nazarbayev is number 1 and which has a second element. He is best known as the first President of Kazakhstan, and the contest is held in Kazakhstan, so the list is easy to guess.</p>
-      <h3>Step by step</h3>
-      <p>Nursultan Nazarbayev was the first President of Kazakhstan. So we need to print the surname of the <var>n</var>-th president, and for <var>n</var> = 2 it is Kassym-Jomart Tokayev:</p>
-      <ul>
-        <li><var>n</var> = 1: <code>Nazarbayev</code></li>
-        <li><var>n</var> = 2: <code>Tokayev</code></li>
-      </ul>
-      <p>The spelling has to match, and the example hints at the usual English one.</p>
+      <p>The problem is called "3" and has no statement, but the input can only be 1 or 2. So we need just two answers, and the example already gives one of them.</p>
+      <p>For <var>n</var> = 1 the answer is Nazarbayev. This suggests that the problem is about the presidents of Kazakhstan: Nursultan Nazarbayev was the first one.</p>
+      <p>Officially, the second president is Kassym-Jomart Tokayev, so for <var>n</var> = 2 the answer is <code>Tokayev</code>.</p>
         </div></details>
         <details class="code"><summary>Code in C++</summary><div><button class="btn" type="button">Copy</button><pre>#include &lt;bits/stdc++.h&gt;
 <b>using</b> <b>namespace</b> std;
@@ -873,6 +875,30 @@ Mat mul(<b>const</b> Mat&amp; a, <b>const</b> Mat&amp; b) {
       <p>Trying all brackets is hopeless, but <var>n</var> ≤ 16 suggests subsets: there are only 2<sup>15</sup> sets of other players. A bracket is made of groups, and what happens inside a group does not depend on the rest. So a set of players is a natural DP state.</p>
       <p>The next question is what to store for a set. For Beimaral's opponents the smallest strength is enough, because he only subtracts. It is tempting to store the minimum everywhere, but the winner inside a group has the <b>difference</b> of two strengths, and a difference is small when the values are close, not when they are small. That is why we store all possible values for small groups.</p>
       <p>This sounds expensive until you count: a group of 4 has at most three possible values. Before giving up on "store everything", always estimate how much "everything" is.</p>
+      <div class="warn">
+        <h3>Why greedy doesn't work</h3>
+        <p>The natural greedy goes round by round: Beimaral takes the weakest opponent, and everyone else is paired with the closest strength, so that the winners are left as weak as possible. For 4 players this is always optimal, so it is easy to believe in it. For 8 players it is already wrong.</p>
+        <p>Let Beimaral have strength 2, and the others 1, 2, 3, 4, 5, 6 and 9.</p>
+        <div class="cmp">
+          <div>
+            <p><b>Greedy: he loses</b></p>
+            <ol>
+              <li>He beats 1 and has 1 left. The others: 2&nbsp;v&nbsp;3&nbsp;→&nbsp;1, 4&nbsp;v&nbsp;5&nbsp;→&nbsp;1, 6&nbsp;v&nbsp;9&nbsp;→&nbsp;3.</li>
+              <li>He beats 1 and has 0 left. The others: 1&nbsp;v&nbsp;3&nbsp;→&nbsp;2.</li>
+              <li>In the final he has 0 against 2.</li>
+            </ol>
+          </div>
+          <div>
+            <p><b>Another bracket: he wins</b></p>
+            <ol>
+              <li>He beats 1 and has 1 left. The others: 3&nbsp;v&nbsp;4&nbsp;→&nbsp;1, 2&nbsp;v&nbsp;5&nbsp;→&nbsp;3, 6&nbsp;v&nbsp;9&nbsp;→&nbsp;3.</li>
+              <li>He beats 1 and has 0 left. The others: 3&nbsp;v&nbsp;3&nbsp;→&nbsp;0.</li>
+              <li>In the final he has 0 against 0, and he wins the draw.</li>
+            </ol>
+          </div>
+        </div>
+        <p>The match 2&nbsp;v&nbsp;5 looks bad because it leaves 3 instead of 1. But this 3 is exactly what cancels the other 3 in the next round. A small number now is not the goal: what matters is having <b>equal or close numbers later</b>, and the greedy can't see that. Letting Beimaral pick another opponent doesn't help here either, as long as the others are paired by closest strength.</p>
+      </div>
       <h3>What Beimaral needs</h3>
       <p>With 16 players he meets one player, then the winner of a group of 2, then of a group of 4, then of a group of 8. Each time he loses as much strength as his opponent has. He wins draws, so he wins the tournament exactly when the total strength of his opponents is at most <var>s</var><sub>1</sub>.</p>
       <p>So we split the other 15 players into groups of 1, 2, 4 and 8, and we want the <b>smallest possible sum</b> of the strengths of the group winners. The groups don't affect each other, so for each group we only need the smallest strength its winner can have.</p>
@@ -888,14 +914,16 @@ Mat mul(<b>const</b> Mat&amp; a, <b>const</b> Mat&amp; b) {
 <b>using</b> <b>namespace</b> std;
 
 <b>int</b> main() {
+    ios::sync_with_stdio(<b>false</b>);
+    cin.tie(<b>nullptr</b>);
     <b>int</b> t;
-    scanf(<i class="s">"%d"</i>, &amp;t);
+    cin &gt;&gt; t;
     <b>while</b> (t--) {
         <b>int</b> n, me;
-        scanf(<i class="s">"%d %d"</i>, &amp;n, &amp;me);
+        cin &gt;&gt; n &gt;&gt; me;
         <b>int</b> k = n - 1, full = (1 &lt;&lt; k) - 1;
         <b>vector</b>&lt;<b>int</b>&gt; s(k);
-        <b>for</b> (<b>int</b>&amp; x : s) scanf(<i class="s">"%d"</i>, &amp;x);
+        <b>for</b> (<b>int</b>&amp; x : s) cin &gt;&gt; x;
 
 <i class="c">        // val[S] = every strength the winner of the group S can have (|S| = 1, 2, 4)</i>
 <i class="c">        // best[S] = the smallest strength the winner can have (|S| = 1, 2, 4, 8)</i>
@@ -929,7 +957,7 @@ Mat mul(<b>const</b> Mat&amp; a, <b>const</b> Mat&amp; b) {
                 <b>for</b> (<b>int</b> A = S; A; A = (A - 1) &amp; S)
                     <b>if</b> (__builtin_popcount(A) == size)
                         need[S] = min(need[S], need[S ^ A] + best[A]);
-        puts(need[full] &lt;= me ? <i class="s">"YES"</i> : <i class="s">"NO"</i>);
+        cout &lt;&lt; (need[full] &lt;= me ? <i class="s">"YES"</i> : <i class="s">"NO"</i>) &lt;&lt; <i class="s">'\n'</i>;
     }
 }</pre></div></details>
       </div>
