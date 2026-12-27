@@ -178,23 +178,27 @@
       <p>The digits 2, 3, 5 and 7 are prime, so a prime-free number uses only 0, 1, 4, 6, 8 and 9. On top of that, every prefix of a prime-free number is prime-free too. So we can build all of them digit by digit and drop a number as soon as it goes bad. Up to 10<sup>9</sup> only 1,133,538 numbers survive.</p>
       <h3>Building the list</h3>
       <p>Start with 1, 4, 6, 8, 9. To add a digit <var>d</var> to a prime-free number <var>p</var>, look at <var>x</var> = 10<var>p</var> + <var>d</var>. Any substring that does not touch the last digit was already checked inside <var>p</var>, so only the suffixes of <var>x</var> are new: <var>x</var> mod 10, <var>x</var> mod 100, and so on up to <var>x</var> itself. If none is prime, <var>x</var> is prime-free.</p>
-      <p>Trial division is enough for the primality test. Most candidates end in an even digit or have a small divisor, and those are rejected at once.</p>
+      <p>Trial division is enough for the primality test, but divide only by primes: there are about 3,400 of them up to √10<sup>9</sup>. Most candidates end in an even digit or have a small divisor, and those are rejected at once.</p>
       <p>If we go length by length and try digits in increasing order, the list comes out sorted. The answer to a query is the number of elements not greater than <var>n</var>, found by binary search. Don't forget 10<sup>9</sup> itself: it has ten digits and is prime-free.</p>
       <p><b>Complexity:</b> the list is built once, then O(log <var>K</var>) per query, where <var>K</var> ≈ 1.1 · 10<sup>6</sup>.</p>
         </div></details>
         <details class="code"><summary>Code in C++</summary><div><button class="btn" type="button">Copy</button><pre>#include &lt;bits/stdc++.h&gt;
 <b>using</b> <b>namespace</b> std;
 
+<b>vector</b>&lt;<b>int</b>&gt; small;<i class="c">                               // primes up to sqrt(10^9)</i>
 <b>bool</b> isPrime(<b>int</b> x) {
     <b>if</b> (x &lt; 2) <b>return</b> <b>false</b>;
-    <b>for</b> (<b>int</b> d = 2; (<b>long</b> <b>long</b>)d * d &lt;= x; d++)
-        <b>if</b> (x % d == 0) <b>return</b> <b>false</b>;
+    <b>for</b> (<b>int</b> p : small) {
+        <b>if</b> (p * p &gt; x) <b>break</b>;
+        <b>if</b> (x % p == 0) <b>return</b> <b>false</b>;
+    }
     <b>return</b> <b>true</b>;
 }
 
 <b>int</b> main() {
     ios::sync_with_stdio(<b>false</b>);
     cin.tie(<b>nullptr</b>);
+    <b>for</b> (<b>int</b> x = 2; x &lt; 31700; x++) <b>if</b> (isPrime(x)) small.push_back(x);
 <i class="c">    // cur = all prime-free numbers with exactly len digits, in increasing order</i>
     <b>vector</b>&lt;<b>int</b>&gt; all, cur = {1, 4, 6, 8, 9};
     <b>for</b> (<b>int</b> len = 1; len &lt;= 9; len++) {
@@ -586,7 +590,7 @@ Mat mul(<b>const</b> Mat&amp; a, <b>const</b> Mat&amp; b) {
         <details><summary>Hint 1</summary><div class="in"><p>Let <var>P</var> be the answer and <var>v</var> the closest element of the segment. What can you say about the primes between them?</p></div></details>
         <details><summary>Hint 2</summary><div class="in"><p>Fix a position <var>i</var> and the next prime <var>p</var> after <var>a<sub>i</sub></var>. For which segments [<var>l</var>, <var>r</var>] is <var>a<sub>i</sub></var> inside and <var>p</var> not?</p></div></details>
         <details><summary>Hint 3</summary><div class="in"><p>Now every position gives a rectangle of good (<var>l</var>, <var>r</var>). Sort the queries by <var>l</var>. How do you find the smallest value among the rectangles that cover a point?</p></div></details>
-        <details><summary>What to know</summary><div class="in"><ul><li>Gaps between primes and <a href="https://cp-algorithms.com/algebra/primality_tests.html" target="_blank" rel="noopener">trial division</a></li><li>Offline queries and sweeping over one border</li><li><a href="https://cp-algorithms.com/data_structures/segment_tree.html" target="_blank" rel="noopener">Segment tree</a></li><li>Heaps with lazy deletion</li></ul></div></details>
+        <details><summary>What to know</summary><div class="in"><ul><li>Gaps between primes and the <a href="https://cp-algorithms.com/algebra/primality_tests.html" target="_blank" rel="noopener">Miller-Rabin primality test</a></li><li>Offline queries and sweeping over one border</li><li><a href="https://cp-algorithms.com/data_structures/segment_tree.html" target="_blank" rel="noopener">Segment tree</a></li><li>Heaps with lazy deletion</li></ul></div></details>
         <details class="full"><summary>Solution</summary><div class="in">
       <h3>How to come up with it</h3>
       <p>The answer can be any prime, so first reduce the number of candidates. Take the closest pair and ask what stands between the two primes. If something there were free, it would be a better answer. So only neighbouring primes matter, and there are at most two candidates per element.</p>
@@ -595,104 +599,139 @@ Mat mul(<b>const</b> Mat&amp; a, <b>const</b> Mat&amp; b) {
       <h3>Only neighbours matter</h3>
       <p>Let <var>P</var> be the answer and <var>v</var> the closest element of the segment. If there were a prime between <var>P</var> and <var>v</var> that is not in the segment, it would be closer. So every prime between them is in the segment, and the last one before <var>P</var> is a direct neighbour of <var>P</var> in the sequence of all primes.</p>
       <p>This means it is enough to look at pairs (<var>v</var>, <var>p</var>), where <var>v</var> is in the segment, <var>p</var> is the previous or the next prime after <var>v</var>, and <var>p</var> is not in the segment. The answer is the pair with the smallest (|<var>v</var> − <var>p</var>|, <var>p</var>).</p>
-      <p>Neighbouring primes are found by checking numbers one by one. Below 2 · 10<sup>9</sup> the gaps are short, and trial division by primes up to 45,000 is fast enough.</p>
+      <p>Neighbouring primes are found by checking numbers one by one. Usually the next prime is close, but tests can use primes next to large gaps, and then there are about 18 million numbers to check. So the check must be fast:</p>
+      <ul>
+        <li>Trial division by all primes is too slow: it takes up to 4,700 divisions to confirm one prime.</li>
+        <li>We use the Miller-Rabin test. For numbers below 4 · 10<sup>9</sup> it is exact with the bases 2, 7 and 61.</li>
+        <li>64-bit division is slow too, so the code finds <var>a</var> · <var>b</var> mod <var>x</var> by multiplying by a precomputed 2<sup>64</sup> / <var>x</var>. This is called Barrett reduction.</li>
+      </ul>
       <h3>From pairs to rectangles</h3>
       <p>Take a position <var>i</var> with <var>a<sub>i</sub></var> = <var>v</var> and a neighbour <var>p</var>. Let <var>x</var> be the nearest position of <var>p</var> to the left of <var>i</var>, and <var>y</var> the nearest one to the right. The segment contains position <var>i</var> and does not contain <var>p</var> exactly when</p>
       <p class="eq"><var>x</var> &lt; <var>l</var> ≤ <var>i</var> ≤ <var>r</var> &lt; <var>y</var></p>
       <p>So every position gives at most two rectangles in the (<var>l</var>, <var>r</var>) plane, each with its own candidate. A query is a point, and we need the smallest candidate among the rectangles that cover it.</p>
       <h3>Sweeping over <var>l</var></h3>
-      <p>Move <var>l</var> from <var>n</var> down to 1. When <var>l</var> = <var>i</var>, add the rectangles of position <var>i</var> to a segment tree over <var>r</var>, on the range [<var>i</var>, <var>y</var>). Each node of the tree keeps a heap of candidates. A rectangle expires when <var>l</var> ≤ <var>x</var>. Since <var>l</var> only goes down, an expired rectangle never comes back, so we can delete it lazily when it shows up at the top of a heap.</p>
+      <p>Move <var>l</var> from <var>n</var> down to 1. When <var>l</var> = <var>i</var>, add the rectangles of position <var>i</var> to a segment tree over <var>r</var>, on the range [<var>i</var>, <var>y</var>). Sort all rectangles by their candidates beforehand, so that a smaller index means a better answer. Then each node of the tree can keep a heap of plain indices. A rectangle expires when <var>l</var> ≤ <var>x</var>. Since <var>l</var> only goes down, an expired rectangle never comes back, so we can delete it lazily when it shows up at the top of a heap.</p>
       <p>To answer a query, walk from the leaf <var>r</var> to the root and take the smallest top.</p>
       <p><b>Complexity:</b> O((<var>n</var> + <var>q</var>) log<sup>2</sup> <var>n</var>), plus the search for neighbouring primes.</p>
         </div></details>
         <details class="code"><summary>Code in C++</summary><div><button class="btn" type="button">Copy</button><pre>#include &lt;bits/stdc++.h&gt;
 <b>using</b> <b>namespace</b> std;
-<b>typedef</b> <b>pair</b>&lt;<b>int</b>, <b>long</b> <b>long</b>&gt; Cand;<i class="c">               // (distance, prime)</i>
 
-<b>vector</b>&lt;<b>int</b>&gt; small;
-<b>bool</b> isPrime(<b>long</b> <b>long</b> x) {
+<b>typedef</b> <b>unsigned</b> <b>long</b> <b>long</b> ull;
+
+<i class="c">// Miller-Rabin, the bases 2, 7 and 61 are enough for all x &lt; 4 * 10^9</i>
+<b>bool</b> isPrime(<b>unsigned</b> x) {
     <b>if</b> (x &lt; 2) <b>return</b> <b>false</b>;
-    <b>for</b> (<b>int</b> p : small) {
-        <b>if</b> ((<b>long</b> <b>long</b>)p * p &gt; x) <b>break</b>;
-        <b>if</b> (x % p == 0) <b>return</b> <b>false</b>;
+<i class="c">    // these remainders are cheap and remove most of the numbers at once</i>
+    <b>if</b> (x % 2 == 0) <b>return</b> x == 2;
+    <b>if</b> (x % 3 == 0) <b>return</b> x == 3;
+    <b>if</b> (x % 5 == 0) <b>return</b> x == 5;
+    <b>if</b> (x % 7 == 0) <b>return</b> x == 7;
+    <b>if</b> (x % 11 == 0) <b>return</b> x == 11;
+    <b>if</b> (x % 13 == 0) <b>return</b> x == 13;
+    <b>if</b> (x % 17 == 0) <b>return</b> x == 17;
+    <b>if</b> (x % 19 == 0) <b>return</b> x == 19;
+<i class="c">    // a * b % x without division, which is slow: multiply by 2^64 / x instead</i>
+    ull inv = ~0ULL / x;
+    <b>auto</b> mul = [&amp;](ull a, ull b) {
+        ull v = a * b, r = v - (ull)((<b>unsigned</b> __int128)v * inv &gt;&gt; 64) * x;
+        <b>return</b> r &gt;= x ? r - x : r;
+    };
+    <b>unsigned</b> d = x - 1, s = 0;
+    <b>while</b> (d % 2 == 0) d /= 2, s++;
+    <b>for</b> (ull b : {2, 7, 61}) {
+        <b>if</b> (b == x) <b>continue</b>;
+        ull y = 1;
+        <b>for</b> (<b>unsigned</b> e = d; e; e /= 2, b = mul(b, b))
+            <b>if</b> (e &amp; 1) y = mul(y, b);
+        <b>if</b> (y == 1) <b>continue</b>;
+        <b>unsigned</b> k = 0;
+        <b>while</b> (y != x - 1 &amp;&amp; ++k &lt; s) y = mul(y, y);
+        <b>if</b> (y != x - 1) <b>return</b> <b>false</b>;
     }
     <b>return</b> <b>true</b>;
 }
 
-<b>struct</b> Item {
-    Cand c;
-    <b>int</b> dead;<i class="c">                                    // useless once l &lt;= dead</i>
-    <b>bool</b> <b>operator</b>&lt;(<b>const</b> Item&amp; o) <b>const</b> { <b>return</b> c &gt; o.c; }<i class="c">   // min-heap</i>
+<b>struct</b> Rect {<i class="c">                                    // good for x &lt; l &lt;= i &lt;= r &lt; y</i>
+    <b>int</b> dist, prime, x, i, y;
+    <b>bool</b> <b>operator</b>&lt;(<b>const</b> Rect&amp; o) <b>const</b> {
+        <b>return</b> make_pair(dist, prime) &lt; make_pair(o.dist, o.prime);
+    }
 };
 
 <b>int</b> main() {
     ios::sync_with_stdio(<b>false</b>);
     cin.tie(<b>nullptr</b>);
-    <b>for</b> (<b>int</b> x = 2; x &lt; 45000; x++) <b>if</b> (isPrime(x)) small.push_back(x);
     <b>int</b> n, q;
     cin &gt;&gt; n &gt;&gt; q;
-    <b>vector</b>&lt;<b>long</b> <b>long</b>&gt; a(n + 1);
+    <b>vector</b>&lt;<b>int</b>&gt; a(n + 1);
     <b>for</b> (<b>int</b> i = 1; i &lt;= n; i++) cin &gt;&gt; a[i];
-    <b>vector</b>&lt;<b>long</b> <b>long</b>&gt; vals(a.begin() + 1, a.end());
+    <b>vector</b>&lt;<b>int</b>&gt; vals(a.begin() + 1, a.end());
     sort(vals.begin(), vals.end());
     vals.erase(unique(vals.begin(), vals.end()), vals.end());
     <b>int</b> m = vals.size();
-    <b>auto</b> id = [&amp;](<b>long</b> <b>long</b> x) {
+    <b>auto</b> id = [&amp;](<b>int</b> x) {
         <b>int</b> k = lower_bound(vals.begin(), vals.end(), x) - vals.begin();
-        <b>return</b> k &lt; m &amp;&amp; vals[k] == x ? k : -1;
+        <b>return</b> k &lt; m &amp;&amp; vals[k] == x ? k : m;<i class="c">    // m means that x is not in the array</i>
     };
-<i class="c">    // neighbours of every value in the sequence of all primes</i>
-    <b>vector</b>&lt;<b>array</b>&lt;<b>long</b> <b>long</b>, 2&gt;&gt; nb(m);
-    <b>vector</b>&lt;<b>array</b>&lt;<b>int</b>, 2&gt;&gt; nbId(m);
-    <b>for</b> (<b>int</b> k = 0; k &lt; m; k++) {
-        <b>long</b> <b>long</b> x = vals[k] - 1, y = vals[k] + 1;
-        <b>while</b> (x &gt; 1 &amp;&amp; !isPrime(x)) x--;
-        <b>while</b> (!isPrime(y)) y++;
-        nb[k] = {x &gt; 1 ? x : 0, y};
-        nbId[k] = {x &gt; 1 ? id(x) : -1, id(y)};
+
+    <b>vector</b>&lt;<b>int</b>&gt; pos(n + 1);
+    <b>for</b> (<b>int</b> i = 1; i &lt;= n; i++) pos[i] = id(a[i]);
+    <b>vector</b>&lt;Rect&gt; rects;
+    <b>for</b> (<b>int</b> side : {-1, 1}) {
+<i class="c">        // the neighbour of every value in the sequence of all primes</i>
+        <b>vector</b>&lt;<b>int</b>&gt; nb(m), nbId(m);
+        <b>for</b> (<b>int</b> k = 0; k &lt; m; k++) {
+            <b>int</b> p = vals[k] + side;
+            <b>while</b> (p &gt; 1 &amp;&amp; !isPrime(p)) p += side;
+            nb[k] = p, nbId[k] = id(p);
+        }
+        <b>vector</b>&lt;<b>int</b>&gt; x(n + 1), last(m + 1, 0);
+        <b>for</b> (<b>int</b> i = 1; i &lt;= n; i++) {
+            last[pos[i]] = i;
+            x[i] = last[nbId[pos[i]]];
+        }
+        last.assign(m + 1, n + 1);
+        <b>for</b> (<b>int</b> i = n; i &gt;= 1; i--) {
+            last[pos[i]] = i;
+            <b>int</b> p = nb[pos[i]];
+            <b>if</b> (p &gt; 1) rects.push_back({abs(a[i] - p), p, x[i], i, last[nbId[pos[i]]]});
+        }
     }
-<i class="c">    // for position i and side s, the pair is valid for prv &lt; l &lt;= i &lt;= r &lt; nxt</i>
-    <b>vector</b>&lt;<b>array</b>&lt;<b>int</b>, 2&gt;&gt; prv(n + 1), nxt(n + 1);
-    <b>vector</b>&lt;<b>int</b>&gt; pos(n + 1), last(m, 0);
-    <b>for</b> (<b>int</b> i = 1; i &lt;= n; i++) {
-        pos[i] = id(a[i]);
-        last[pos[i]] = i;
-        <b>for</b> (<b>int</b> s = 0; s &lt; 2; s++) prv[i][s] = nbId[pos[i]][s] &lt; 0 ? 0 : last[nbId[pos[i]][s]];
-    }
-    last.assign(m, n + 1);
-    <b>for</b> (<b>int</b> i = n; i &gt;= 1; i--) {
-        last[pos[i]] = i;
-        <b>for</b> (<b>int</b> s = 0; s &lt; 2; s++) nxt[i][s] = nbId[pos[i]][s] &lt; 0 ? n + 1 : last[nbId[pos[i]][s]];
-    }
+<i class="c">    // after sorting, a smaller index means a better answer</i>
+    sort(rects.begin(), rects.end());
+    <b>vector</b>&lt;<b>vector</b>&lt;<b>int</b>&gt;&gt; start(n + 1);
+    <b>for</b> (<b>int</b> k = 0; k &lt; (<b>int</b>)rects.size(); k++) start[rects[k].i].push_back(k);
+
     <b>vector</b>&lt;<b>vector</b>&lt;<b>pair</b>&lt;<b>int</b>, <b>int</b>&gt;&gt;&gt; ask(n + 1);
     <b>for</b> (<b>int</b> i = 0; i &lt; q; i++) {
         <b>int</b> l, r;
         cin &gt;&gt; l &gt;&gt; r;
         ask[l].push_back({r, i});
     }
-    <b>vector</b>&lt;<b>long</b> <b>long</b>&gt; ans(q);
-    <b>vector</b>&lt;<b>priority_queue</b>&lt;Item&gt;&gt; tree(2 * (n + 1));
+    <b>vector</b>&lt;<b>int</b>&gt; ans(q);
     <b>int</b> N = n + 1;
+    <b>vector</b>&lt;<b>priority_queue</b>&lt;<b>int</b>, <b>vector</b>&lt;<b>int</b>&gt;, <b>greater</b>&lt;<b>int</b>&gt;&gt;&gt; tree(2 * N);
+    <b>auto</b> add = [&amp;](<b>int</b> v, <b>int</b> k) {
+<i class="c">        // skip it if the top is better and also lives longer</i>
+        <b>if</b> (tree[v].empty() || tree[v].top() &gt; k || rects[tree[v].top()].x &gt; rects[k].x) tree[v].push(k);
+    };
     <b>for</b> (<b>int</b> l = n; l &gt;= 1; l--) {
-        <b>for</b> (<b>int</b> s = 0; s &lt; 2; s++) {
-            <b>long</b> <b>long</b> p = nb[pos[l]][s];
-            <b>if</b> (!p) <b>continue</b>;<i class="c">                    // there is no prime below 2</i>
-            Item it = {{(<b>int</b>)llabs(a[l] - p), p}, prv[l][s]};
-            <b>for</b> (<b>int</b> x = l + N, y = nxt[l][s] + N; x &lt; y; x /= 2, y /= 2) {<i class="c">   // r in [l, nxt)</i>
-                <b>if</b> (x &amp; 1) tree[x++].push(it);
-                <b>if</b> (y &amp; 1) tree[--y].push(it);
+        <b>for</b> (<b>int</b> k : start[l])
+            <b>for</b> (<b>int</b> u = l + N, v = rects[k].y + N; u &lt; v; u /= 2, v /= 2) {<i class="c">   // r in [l, y)</i>
+                <b>if</b> (u &amp; 1) add(u++, k);
+                <b>if</b> (v &amp; 1) add(--v, k);
             }
-        }
         <b>for</b> (<b>auto</b> [r, i] : ask[l]) {
-            Cand best = {INT_MAX, 0};
+            <b>int</b> best = INT_MAX;
             <b>for</b> (<b>int</b> v = r + N; v &gt;= 1; v /= 2) {
-                <b>while</b> (!tree[v].empty() &amp;&amp; tree[v].top().dead &gt;= l) tree[v].pop();
-                <b>if</b> (!tree[v].empty()) best = min(best, tree[v].top().c);
+                <b>while</b> (!tree[v].empty() &amp;&amp; rects[tree[v].top()].x &gt;= l) tree[v].pop();
+                <b>if</b> (!tree[v].empty()) best = min(best, tree[v].top());
             }
-            ans[i] = best.second;
+            ans[i] = rects[best].prime;
         }
     }
-    <b>for</b> (<b>long</b> <b>long</b> x : ans) cout &lt;&lt; x &lt;&lt; <i class="s">'\n'</i>;
+    <b>for</b> (<b>int</b> x : ans) cout &lt;&lt; x &lt;&lt; <i class="s">'\n'</i>;
 }</pre></div></details>
       </div>
     </section>
