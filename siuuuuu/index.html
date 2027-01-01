@@ -23,9 +23,9 @@
     --line: light-dark(#dbe2df, #323b38);
     --accent: light-dark(#0f6b57, #6fd0b5);
     --on-accent: light-dark(#ffffff, #0d1f1a);
-    --l1: light-dark(#cdebe1, #1f4a3f);
-    --l2: light-dark(#93d3c0, #2b7361);
-    --l3: light-dark(#0f6b57, #6fd0b5);
+    --clean: light-dark(#d3eedd, #1d4532);
+    --some: light-dark(#fbe3a6, #5c4712);
+    --high: light-dark(#f6b9ae, #7a2c24);
   }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
@@ -44,10 +44,16 @@
   .day { aspect-ratio: 1; min-height: 0; padding: 6px; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; font-variant-numeric: tabular-nums; }
   .day .n { font-size: 14px; line-height: 1; }
   .day .c { align-self: flex-end; font-size: 20px; line-height: 1; font-weight: 650; }
-  .day.no .c { color: var(--muted); font-weight: 400; }
-  .day.l1 { background: var(--l1); border-color: var(--l1); }
-  .day.l2 { background: var(--l2); border-color: var(--l2); }
-  .day.l3 { background: var(--l3); border-color: var(--l3); color: var(--on-accent); }
+  .day { position: relative; }
+  .day .k { position: absolute; left: 6px; bottom: 6px; font-size: 14px; line-height: 1; }
+  .day .lock { position: absolute; right: 5px; top: 5px; font-size: 11px; line-height: 1; }
+  .full { width: 100%; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .day.clean, .legend .clean { background: var(--clean); border-color: var(--clean); }
+  .day.some, .legend .some { background: var(--some); border-color: var(--some); }
+  .day.high, .legend .high { background: var(--high); border-color: var(--high); }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 12px 0 0; padding: 0; font-size: 13px; color: var(--muted); }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { width: 14px; height: 14px; border-radius: 4px; }
   .day.today .n { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
   .day[aria-pressed=true] { outline: 2px solid var(--text); outline-offset: 1px; }
   .day:disabled { opacity: .4; cursor: default; }
@@ -60,9 +66,13 @@
   #status { color: var(--muted); margin: 2px 0 14px; }
   .actions { display: grid; gap: 8px; }
   ul { list-style: none; margin: 0 0 12px; padding: 0; }
-  li { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+  li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--line); }
   li span { margin-right: auto; }
   input[type=time] { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; min-height: 44px; padding: 4px 8px; }
+  .kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; width: 100%; }
+  .kinds button { padding: 6px; font-size: 14px; white-space: nowrap; }
+  .kinds button[aria-pressed=true] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); font-weight: 600; }
+  textarea { width: 100%; font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; resize: vertical; }
   .x { border: 0; min-width: 44px; padding: 0; color: var(--muted); font-size: 20px; background: none; }
   .hint { font-size: 13px; color: var(--muted); margin: 12px 0 0; }
   footer { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--muted); font-size: 14px; }
@@ -105,6 +115,7 @@
       <button id="next" aria-label="Следующий месяц">›</button>
     </header>
     <div class="grid" id="grid"></div>
+    <p class="legend"><span><i class="clean"></i>Не было</span><span><i class="some"></i>1–2 раза</span><span><i class="high"></i>3 и больше</span></p>
     <dl class="stats">
       <div><dt>Раз за месяц</dt><dd id="sTotal"></dd></div>
       <div><dt>Дней за месяц</dt><dd id="sDays"></dd></div>
@@ -119,8 +130,9 @@
       <button class="primary" id="add">+ Добавить раз</button>
       <button id="none">Не было</button>
       <button id="clear">Очистить день</button>
+      <button id="close">🔒 Закрыть навсегда</button>
     </div>
-    <p class="hint" id="hint">Время можно не указывать.</p>
+    <p class="hint" id="hint">Всё необязательно. Значки и описание видны только с основным паролем.</p>
   </aside>
   <footer>
     <p id="sync" role="status"></p>
