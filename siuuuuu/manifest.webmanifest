@@ -1,0 +1,12 @@
+{
+  "name": "Календарь",
+  "short_name": "Календарь",
+  "lang": "ru",
+  "id": "/siuuuuu/",
+  "start_url": "/siuuuuu/",
+  "scope": "/siuuuuu/",
+  "display": "standalone",
+  "background_color": "#f3f5f4",
+  "theme_color": "#f3f5f4",
+  "icons": [{ "src": "/siuuuuu/icon.png", "sizes": "512x512", "type": "image/png" }]
+}
